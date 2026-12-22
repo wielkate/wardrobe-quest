@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Starts PostgreSQL, object storage, the backend and the web app. Stop with Ctrl+C.
-# Needs Docker, Java 25, Maven and Node 22.12+.
+# Needs Docker, Java 25, Maven and Node 26+.
 set -euo pipefail
 cd "$(dirname "$0")"
 

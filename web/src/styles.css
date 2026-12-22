@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f3ecfb; color: #2e2140; font-family: "Nunito", system-ui, sans-serif; }
+h1, h2 { font-family: "Baloo 2", "Nunito", system-ui, sans-serif; margin: 0; }
+h1 { font-size: 30px; }
+h2 { font-size: 23px; }
+button, input { font: inherit; color: inherit; }
+button { border: 3px solid #2e2140; border-radius: 24px; background: #fff; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+button:disabled { opacity: 0.6; cursor: default; }
+button.primary { background: #ffcf5c; }
+:focus-visible, .upload:focus-within { outline: 3px solid #6b4bb0; outline-offset: 2px; }
+.loading { padding: 40px; }
+.panel { background: #fff; border: 3px solid #2e2140; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; }
+.stage { background: #d9c8f2; border: 3px solid #2e2140; border-radius: 200px 200px 24px 24px; display: flex; justify-content: center; align-items: flex-end; padding: 16px; min-height: 0; }
+.doll { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; }
+.doll-layers { position: relative; height: min(640px, calc(100vh - 180px)); min-height: 420px; aspect-ratio: 629 / 1800; }
+.doll-layers img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.auth { display: grid; grid-template-columns: 1fr 420px; gap: 24px; padding: 28px 36px; max-width: 1100px; min-height: 100vh; margin: 0 auto; }
+.auth .panel { justify-content: center; }
+.auth label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
+.auth input { border: 3px solid #2e2140; border-radius: 14px; padding: 10px 12px; }
+.wardrobe { display: grid; grid-template-columns: 300px 1fr 340px; grid-template-rows: auto 1fr; gap: 20px 24px; padding: 28px 36px; height: 100vh; min-height: 640px; }
+.wardrobe header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.items li { display: flex; flex-direction: column; gap: 6px; }
+.items img { width: 100%; height: 130px; object-fit: contain; border-radius: 18px; background: #f3ecfb; }
+.upload { margin-top: auto; border: 3px dashed #2e2140; border-radius: 24px; padding: 12px; text-align: center; font-weight: 800; cursor: pointer; }
+.upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+@media (max-width: 900px) {
+  .auth, .wardrobe { grid-template-columns: 1fr; height: auto; }
+}

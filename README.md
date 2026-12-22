@@ -10,11 +10,11 @@ TypeScript, React, PixiJS, Docker.
 
 ## Status
 
-Phase 0: preparation.
+Phase 1: foundation.
 
 ## Run locally
 
-Needs Docker, Java 25, Maven and Node 22.12 or newer.
+Needs Docker, Java 25, Maven and Node 26 or newer.
 
 ```sh
 ./dev.sh
