@@ -11,3 +11,18 @@ TypeScript, React, PixiJS, Docker.
 ## Status
 
 Phase 0: preparation.
+
+## Run locally
+
+Needs Docker, Java 25, Maven and Node 22.12 or newer.
+
+```sh
+./dev.sh
+```
+
+- Web: http://localhost:5173
+- Backend health: http://localhost:8080/actuator/health
+- PostgreSQL: `localhost:5432`
+- S3-compatible storage: `localhost:8333`
+
+`docker compose down` stops the services and keeps the data.
