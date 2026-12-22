@@ -10,7 +10,7 @@ TypeScript, React, PixiJS, Docker.
 
 ## Status
 
-Phase 0: preparation.
+Phase 1: foundation.
 
 ## Run locally
 
