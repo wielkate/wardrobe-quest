@@ -11,17 +11,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class WardrobeQuestApplicationTests {
+final class WardrobeQuestApplicationTests {
 
     @Value("${local.server.port}")
     int port;
 
     @Test
     void healthEndpointResponds() throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health")).build();
+        final var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/actuator/health")).build();
 
-        try (var client = HttpClient.newHttpClient()) {
-            var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        try (final var client = HttpClient.newHttpClient()) {
+            final var response = client.send(request, HttpResponse.BodyHandlers.ofString());
             assertEquals(200, response.statusCode());
         }
     }
