@@ -28,7 +28,7 @@ final class DollCanvas {
     private final Path base;
 
     DollCanvas(final ComfyProperties properties) {
-        this.base = properties.dollBase();
+        this.base = Path.of(properties.dollBase());
     }
 
     Reference reference() {

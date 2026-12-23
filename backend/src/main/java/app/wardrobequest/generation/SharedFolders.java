@@ -21,8 +21,8 @@ final class SharedFolders {
     private final Path output;
 
     SharedFolders(final ComfyProperties properties) {
-        this.input = properties.inputDir();
-        this.output = properties.outputDir();
+        this.input = Path.of(properties.inputDir());
+        this.output = Path.of(properties.outputDir());
     }
 
     /** Never creates the folders: a wrong path must not receive photos that nothing cleans up. */

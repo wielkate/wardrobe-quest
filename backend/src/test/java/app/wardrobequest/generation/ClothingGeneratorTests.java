@@ -127,7 +127,7 @@ final class ClothingGeneratorTests {
     }
 
     private static ComfyProperties properties(final URI url, final Path input, final Path output) {
-        return new ComfyProperties(url, input, output, DOLL, Duration.ofMillis(300), Duration.ofMillis(10));
+        return new ComfyProperties(url, input.toString(), output.toString(), DOLL.toString(), Duration.ofMillis(300), Duration.ofMillis(10));
     }
 
     private static ClothingGenerator generator(final ComfyProperties properties) {
