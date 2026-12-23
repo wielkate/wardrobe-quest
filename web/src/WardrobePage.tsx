@@ -3,6 +3,7 @@ import { ApiError, deleteItem, type Item, listItems, logOut, uploadItem } from "
 import { CATEGORIES, type Category, layers, takeOff, toggle, type Worn } from "./clothing";
 import { Doll } from "./Doll";
 import { ItemGrid } from "./ItemGrid";
+import { createUploadQueue, type Upload } from "./uploadQueue";
 
 function message(error: unknown): string {
   const status = error instanceof ApiError ? error.status : 0;
@@ -17,7 +18,19 @@ export function WardrobePage({ email, onLogout }: { email: string; onLogout: () 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [category, setCategory] = useState<Category>("TOP");
-  const [generating, setGenerating] = useState<Category | null>(null);
+  const [uploads, setUploads] = useState<Upload[]>([]);
+  const [failures, setFailures] = useState<string[]>([]);
+  const [queue] = useState(() =>
+    createUploadQueue({
+      async send({ category, file }) {
+        await uploadItem(category, file);
+        // The queued card stays until the new item is in the list.
+        setItems(await listItems());
+      },
+      onChange: setUploads,
+      onError: ({ file }, failure) => setFailures((current) => [...current, `${file.name}: ${message(failure)}`]),
+    }),
+  );
   const [worn, setWorn] = useState<Worn>({});
 
   async function run(action: () => Promise<void>) {
@@ -37,13 +50,23 @@ export function WardrobePage({ email, onLogout }: { email: string; onLogout: () 
     listItems().then(setItems, (failure) => setError(message(failure)));
   }, []);
 
+  // Logging out drops the photos that are still waiting.
+  useEffect(() => () => queue.cancelWaiting(), [queue]);
+
+  const uploading = uploads.length > 0;
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
+
   function upload(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!file) return;
-    setGenerating(category);
-    // The loading card stays until the new item is in the list.
-    run(() => uploadItem(category, file)).finally(() => setGenerating(null));
+    if (files.length === 0) return;
+    setFailures([]);
+    queue.add(category, files);
   }
 
   function remove(id: string) {
@@ -80,17 +103,26 @@ export function WardrobePage({ email, onLogout }: { email: string; onLogout: () 
           ))}
         </div>
         <label className="upload">
-          {generating ? "Working…" : "+ Add a photo"}
-          <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={upload} />
+          + Add photos
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={upload} />
         </label>
+        {uploading && <p className="queue-status">Photos in the queue: {uploads.length}. Keep this page open.</p>}
+        {failures.length > 0 && (
+          <ul role="alert" className="failures">
+            {failures.map((failure, index) => (
+              <li key={index}>{failure}</li>
+            ))}
+          </ul>
+        )}
         <ItemGrid
           items={items}
           category={category}
           worn={worn}
-          generating={generating}
+          uploads={uploads}
           disabled={busy}
           onWear={(item) => setWorn((current) => toggle(current, item.category, item.id))}
           onDelete={(item) => remove(item.id)}
+          onCancel={(queued) => queue.cancel(queued.key)}
         />
       </section>
     </main>
