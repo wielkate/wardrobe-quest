@@ -1,12 +1,16 @@
+type Props = { layers: string[]; caption?: string };
+
 /** The base doll with clothing layers drawn over it. Every layer shares the doll's canvas size. */
-export function Doll() {
+export function Doll({ layers, caption }: Props) {
   return (
     <figure className="doll">
       <div className="doll-layers">
-        <img src="/doll/base.png" alt="Doll wearing a sample outfit" />
-        <img src="/doll/sample-outfit.svg" alt="" />
+        <img src="/doll/base.png" alt={caption ? `Doll: ${caption}` : "Your doll"} />
+        {layers.map((src) => (
+          <img key={src} src={src} alt="" />
+        ))}
       </div>
-      <figcaption>Sample outfit</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }
