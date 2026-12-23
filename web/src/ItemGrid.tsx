@@ -36,8 +36,8 @@ export function ItemGrid({ items, category, worn, generating, disabled, onWear, 
                 <Thumbnail src={`/api/items/${item.id}/image`} alt={label} />
                 {wearing ? "Take off" : "Put on"}
               </button>
-              <button disabled={disabled} onClick={() => onDelete(item)}>
-                Delete
+              <button className="delete" aria-label="Delete" title="Delete" disabled={disabled} onClick={() => onDelete(item)}>
+                ×
               </button>
             </li>
           );
