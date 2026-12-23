@@ -70,7 +70,8 @@ used by the backend, so keep them when you edit it.
 
 ### Privacy
 
-The uploaded photo is held in memory and written only to ComfyUI's input folder, under a `wardrobe-` name.
+The original photo is never saved to the database or object storage, and uploads never go to a temporary file.
+The photo is held in memory and written only to ComfyUI's input folder, under a `wardrobe-` name.
 The backend deletes it and ComfyUI's copy of the result after success or failure, removes the history entry,
 and deletes leftover `wardrobe-` files when it starts. The workflow writes nothing to ComfyUI's temp folder.
 Run one backend per ComfyUI, and do not expose ComfyUI to a network.

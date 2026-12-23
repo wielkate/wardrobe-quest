@@ -1,5 +1,7 @@
 package app.wardrobequest.item;
 
+import app.wardrobequest.generation.ClothingCategory;
+import app.wardrobequest.generation.ClothingGenerator;
 import app.wardrobequest.storage.FileStorage;
 import java.util.List;
 import java.util.UUID;
@@ -12,18 +14,23 @@ final class ClothingItemService {
 
     private final ClothingItemRepository items;
     private final FileStorage files;
+    private final ClothingGenerator generator;
 
-    ClothingItemService(final ClothingItemRepository items, final FileStorage files) {
+    ClothingItemService(final ClothingItemRepository items, final FileStorage files,
+            final ClothingGenerator generator) {
         this.items = items;
         this.files = files;
+        this.generator = generator;
     }
 
-    UUID add(final UUID ownerId, final byte[] content) {
-        final var type = ImageType.detect(content)
+    /** Stores only the generated layer. The photo itself is never saved. */
+    UUID add(final UUID ownerId, final ClothingCategory category, final byte[] photo) {
+        final var type = ImageType.detect(photo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE));
+        final var layer = generator.generate(category, photo, type.extension());
         final var fileKey = UUID.randomUUID().toString();
-        files.put(fileKey, content);
-        return items.insert(ownerId, fileKey, type.contentType());
+        files.put(fileKey, layer);
+        return items.insert(ownerId, fileKey, ImageType.PNG.contentType(), category);
     }
 
     List<ClothingItem> list(final UUID ownerId) {

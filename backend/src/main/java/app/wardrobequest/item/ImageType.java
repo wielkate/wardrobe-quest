@@ -5,9 +5,9 @@ import java.util.Optional;
 
 /** Recognizes an image by its first bytes, because the client's content type can lie. */
 enum ImageType {
-    JPEG("image/jpeg"),
-    PNG("image/png"),
-    WEBP("image/webp");
+    JPEG("image/jpeg", "jpg"),
+    PNG("image/png", "png"),
+    WEBP("image/webp", "webp");
 
     private static final byte[] JPEG_START = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
     private static final byte[] PNG_START = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
@@ -15,13 +15,19 @@ enum ImageType {
     private static final byte[] WEBP_MARK = {'W', 'E', 'B', 'P'};
 
     private final String contentType;
+    private final String extension;
 
-    ImageType(final String contentType) {
+    ImageType(final String contentType, final String extension) {
         this.contentType = contentType;
+        this.extension = extension;
     }
 
     String contentType() {
         return contentType;
+    }
+
+    String extension() {
+        return extension;
     }
 
     static Optional<ImageType> detect(final byte[] content) {
