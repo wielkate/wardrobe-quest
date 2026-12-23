@@ -27,6 +27,12 @@ Needs Docker, Java 25, Maven and Node 26 or newer.
 
 `docker compose down` stops the services and keeps the data.
 
+## Wardrobe
+
+Pick a category to see its items. A new photo is added to the selected category. Click an item to put it on
+the doll or take it off. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
+A dress replaces the top and bottom.
+
 ## ComfyUI (item generation)
 
 Items are drawn by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
