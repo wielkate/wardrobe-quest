@@ -1,5 +1,6 @@
 package app.wardrobequest.item;
 
+import app.wardrobequest.generation.ClothingCategory;
 import app.wardrobequest.user.UserRepository;
 import java.io.IOException;
 import java.security.Principal;
@@ -32,14 +33,15 @@ final class ClothingItemController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    ItemResponse add(final Principal principal, @RequestParam final MultipartFile file) throws IOException {
-        return new ItemResponse(items.add(ownerId(principal), file.getBytes()));
+    ItemResponse add(final Principal principal, @RequestParam final ClothingCategory category,
+            @RequestParam final MultipartFile file) throws IOException {
+        return new ItemResponse(items.add(ownerId(principal), category, file.getBytes()), category);
     }
 
     @GetMapping
     List<ItemResponse> list(final Principal principal) {
         return items.list(ownerId(principal)).stream()
-                .map(item -> new ItemResponse(item.id()))
+                .map(item -> new ItemResponse(item.id(), item.category()))
                 .toList();
     }
 
@@ -61,6 +63,6 @@ final class ClothingItemController {
         return users.findByEmail(principal.getName()).orElseThrow().id();
     }
 
-    record ItemResponse(UUID id) {
+    record ItemResponse(UUID id, ClothingCategory category) {
     }
 }
