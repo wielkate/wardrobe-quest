@@ -2,7 +2,8 @@
 
 ## Delivery
 - Every change goes through a pull request. Never commit directly to `main`.
-- Keep commits and pull requests small.
+- Keep commits small.
+- Work on one pull request only. Never open a second one; add new commits to the open one.
 - For UI work, propose options first and wait for a choice.
 - Build for desktop web first. The game is 2D.
 

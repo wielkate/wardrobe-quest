@@ -14,7 +14,12 @@ Phase 1: foundation.
 
 ## Run locally
 
-Needs Docker, Java 25, Maven and Node 26 or newer.
+Needs Docker, Java 25, Maven and Node 26 or newer. On macOS, Docker runs on
+[Colima](https://github.com/abiosoft/colima), not Docker Desktop. This installs whatever is missing:
+
+```sh
+./setup-mac.sh
+```
 
 ```sh
 ./dev.sh
@@ -25,35 +30,40 @@ Needs Docker, Java 25, Maven and Node 26 or newer.
 - PostgreSQL: `localhost:5432`
 - S3-compatible storage: `localhost:8333`
 
-`docker compose down` stops the services and keeps the data.
+On macOS, `dev.sh` starts Colima if it is not running.
+
+`docker compose down` stops the services and keeps the data. On macOS, `colima stop` also shuts down Colima.
 
 ## ComfyUI (item generation)
 
 Items are drawn by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
 The backend and ComfyUI must see the same input and output folders, so run them on one machine or mount the folders.
 
-1. Install a current ComfyUI. It needs the `Flux2Scheduler` and `RemoveBackground` nodes.
-   **No custom nodes are needed.**
-2. Download the models:
+Set it up once from the terminal (macOS with Apple Silicon, or Linux; on Windows use WSL):
 
-   | File | Folder in `ComfyUI/models` |
-   | --- | --- |
-   | [flux-2-klein-4b-fp8.safetensors](https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors) | `diffusion_models` |
-   | [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) | `text_encoders` |
-   | [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) | `vae` |
-   | [birefnet.safetensors](https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors) | `background_removal` |
+```sh
+./setup-comfy.sh
+./dev.sh
+```
 
-3. Start it with `python main.py --cache-none`, so photos do not stay in ComfyUI's memory cache.
-   Keep the defaults for previews and assets (both off), and do not add `--enable-assets`.
-4. Point the backend at it with environment variables:
+`setup-comfy.sh` installs ComfyUI into `../ComfyUI` with its own Python environment and downloads the models.
+It needs git, curl, Python 3.10 to 3.13 and plenty of free disk space (plan for about 20 GB).
+An NVIDIA GPU or Apple Silicon is strongly recommended; on a CPU one item can take many minutes.
+`dev.sh` then starts ComfyUI together with the app. Both scripts accept `COMFY_DIR` for another folder,
+such as one on an external drive.
 
-   | Variable | Default |
-   | --- | --- |
-   | `COMFY_URL` | `http://localhost:8188` |
-   | `COMFY_INPUT_DIR` | `../../ComfyUI/input` (relative to `backend/`) |
-   | `COMFY_OUTPUT_DIR` | `../../ComfyUI/output` |
-   | `COMFY_TIMEOUT` | `3m` |
-   | `DOLL_BASE` | `../web/public/doll/base.png` |
+No custom nodes are needed. The models are FLUX.2 klein 4B (draws the item), its text encoder and VAE,
+and BiRefNet (removes the background, runs locally, free).
+
+The backend reads these environment variables:
+
+| Variable | Default |
+| --- | --- |
+| `COMFY_URL` | `http://localhost:8188` |
+| `COMFY_INPUT_DIR` | `../../ComfyUI/input` (relative to `backend/`) |
+| `COMFY_OUTPUT_DIR` | `../../ComfyUI/output` |
+| `COMFY_TIMEOUT` | `3m` |
+| `DOLL_BASE` | `../web/public/doll/base.png` |
 
 The workflow is `backend/src/main/resources/comfy/flux2-klein-item.json` (API format). Its node IDs are
 used by the backend, so keep them when you edit it.
