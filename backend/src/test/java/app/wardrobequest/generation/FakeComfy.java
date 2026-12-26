@@ -19,13 +19,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Speaks enough of ComfyUI's API to run a job without a GPU. */
-final class FakeComfy implements AutoCloseable {
+public final class FakeComfy implements AutoCloseable {
 
-    enum Mode { SUCCESS, ERROR, HANG, EMPTY_IMAGE, REJECT }
+    public enum Mode { SUCCESS, ERROR, HANG, EMPTY_IMAGE, REJECT }
 
     final List<String> requests = new ArrayList<>();
     final List<String> inputsSeen = new ArrayList<>();
-    Mode mode = Mode.SUCCESS;
+    public Mode mode = Mode.SUCCESS;
     JsonNode workflow;
 
     private final JsonMapper json = JsonMapper.builder().build();
@@ -34,7 +34,7 @@ final class FakeComfy implements AutoCloseable {
     private final Path output;
     private String jobId;
 
-    FakeComfy(final Path input, final Path output) throws IOException {
+    public FakeComfy(final Path input, final Path output) throws IOException {
         this.input = input;
         this.output = output;
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
@@ -42,7 +42,7 @@ final class FakeComfy implements AutoCloseable {
         server.start();
     }
 
-    URI url() {
+    public URI url() {
         return URI.create("http://localhost:" + server.getAddress().getPort());
     }
 
@@ -57,12 +57,12 @@ final class FakeComfy implements AutoCloseable {
         requests.add(exchange.getRequestMethod() + " " + path);
         var status = 200;
         var response = "{}";
-        if (path.equals("/prompt")) {
+        if (path.equals("/api/prompt")) {
             status = mode == Mode.REJECT ? 400 : 200;
             run(json.readTree(body));
-        } else if (path.startsWith("/history/")) {
+        } else if (path.startsWith("/api/history/")) {
             response = history();
-        } else if (path.equals("/queue") && exchange.getRequestMethod().equals("GET")) {
+        } else if (path.equals("/api/queue") && exchange.getRequestMethod().equals("GET")) {
             response = "{\"queue_running\":[],\"queue_pending\":[]}";
         }
         final var bytes = response.getBytes(StandardCharsets.UTF_8);

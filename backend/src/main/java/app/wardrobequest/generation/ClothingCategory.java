@@ -2,28 +2,38 @@ package app.wardrobequest.generation;
 
 /** What kind of item a photo shows, and how to describe it to the image model. */
 public enum ClothingCategory {
-    TOP("top", "placed on the doll's upper body"),
-    BOTTOM("pair of trousers, shorts or skirt", "placed from the doll's waist down"),
-    DRESS("dress", "placed from the doll's shoulders or chest down"),
-    OUTERWEAR("jacket or coat", "worn open or closed exactly as photographed, placed on the doll's upper body and arms"),
-    SHOES("pair of shoes", "one shoe on each of the doll's feet"),
-    ACCESSORY("accessory", "placed where the doll would wear or carry it");
+    TOP("top", "covering her upper body down to the hips", "top, shirt, sweater"),
+    BOTTOM("pair of trousers, shorts or skirt", "sitting on her waist and following her hips and legs",
+            "trousers, shorts, skirt"),
+    DRESS("dress", "following her shoulders or chest, waist and hips", "dress"),
+    OUTERWEAR("jacket or coat", "worn open or closed exactly as photographed", "jacket, coat"),
+    SHOES("pair of shoes", "one on each foot, following the shape of her feet", "shoe:2"),
+    ACCESSORY("accessory", "worn or carried where it belongs", "hat, bag, scarf, gloves:2, belt, jewelry:3");
 
     private final String item;
-    private final String placement;
+    private final String fit;
+    private final String segmentPrompt;
 
-    ClothingCategory(final String item, final String placement) {
+    ClothingCategory(final String item, final String fit, final String segmentPrompt) {
         this.item = item;
-        this.placement = placement;
+        this.fit = fit;
+        this.segmentPrompt = segmentPrompt;
+    }
+
+    /** The words that find the item on the dressed doll; ":2" allows two of them. */
+    String segmentPrompt() {
+        return segmentPrompt;
     }
 
     String prompt() {
         return """
-                Draw the %s from image 2 as a 2D dress-up game clothing layer for the doll in image 1, \
-                %s. Match the doll's pose, proportions, scale and illustrated art style, with the same outlines and shading. \
+                Dress the doll from image 1 in the %s from image 2, %s. \
+                Reshape the item to fit the doll's body as a 2D dress-up game drawing: it follows her proportions and pose, \
+                and any sleeves run down along her arms, keeping their real length. \
                 Keep the original colors, pattern, material and details of the item. \
-                Draw only the item: no doll, no body, no skin, no hair, no other clothes, no shadow, no text. \
-                Plain flat light grey background."""
-                .formatted(item, placement);
+                Draw it in the doll's illustrated art style, with the same outlines and shading. \
+                Keep the doll's pose, size and position exactly as in image 1, with her hair behind the item. \
+                Add no other clothes and no text. Plain white background."""
+                .formatted(item, fit);
     }
 }

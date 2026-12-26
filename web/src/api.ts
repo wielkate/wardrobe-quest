@@ -1,7 +1,12 @@
-export type Item = { id: string };
+import type { Category } from "./clothing";
+
+export type Item = { id: string; category: Category };
 
 export class ApiError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    readonly detail?: string,
+  ) {
     super(`Request failed with status ${status}`);
   }
 }
@@ -14,7 +19,9 @@ export function csrfToken(cookies: string): string | undefined {
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
   const response = await fetch(path, init);
   if (!response.ok) {
-    throw new ApiError(response.status);
+    // The backend explains some failures in a problem detail.
+    const problem = await response.json().catch(() => null);
+    throw new ApiError(response.status, problem?.detail);
   }
   return response;
 }
@@ -52,8 +59,9 @@ export async function listItems(): Promise<Item[]> {
   return (await request("/api/items")).json();
 }
 
-export async function uploadItem(file: File) {
+export async function uploadItem(category: Category, file: File) {
   const form = new FormData();
+  form.append("category", category);
   form.append("file", file);
   await change("/api/items", "POST", form);
 }

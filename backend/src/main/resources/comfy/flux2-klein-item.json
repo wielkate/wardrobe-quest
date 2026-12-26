@@ -225,31 +225,58 @@
       ]
     }
   },
-  "background_model": {
-    "class_type": "LoadBackgroundRemovalModel",
+  "segmenter": {
+    "class_type": "CheckpointLoaderSimple",
     "inputs": {
-      "bg_removal_name": "birefnet.safetensors"
+      "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
     }
   },
-  "foreground": {
-    "class_type": "RemoveBackground",
+  "segment_prompt": {
+    "class_type": "CLIPTextEncode",
     "inputs": {
-      "bg_removal_model": [
-        "background_model",
+      "clip": [
+        "segmenter",
+        1
+      ],
+      "text": ""
+    }
+  },
+  "segment": {
+    "class_type": "SAM3_Detect",
+    "inputs": {
+      "model": [
+        "segmenter",
         0
       ],
       "image": [
         "decode",
         0
       ],
-      "resolution": 1024
+      "conditioning": [
+        "segment_prompt",
+        0
+      ],
+      "threshold": 0.5,
+      "refine_iterations": 2,
+      "individual_masks": false
+    }
+  },
+  "outline": {
+    "class_type": "GrowMask",
+    "inputs": {
+      "mask": [
+        "segment",
+        0
+      ],
+      "expand": 2,
+      "tapered_corners": true
     }
   },
   "transparent": {
     "class_type": "InvertMask",
     "inputs": {
       "mask": [
-        "foreground",
+        "outline",
         0
       ]
     }

@@ -12,18 +12,30 @@ button.primary { background: #ffcf5c; }
 .panel { background: #fff; border: 3px solid #2e2140; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; }
 .stage { background: #d9c8f2; border: 3px solid #2e2140; border-radius: 200px 200px 24px 24px; display: flex; justify-content: center; align-items: flex-end; padding: 16px; min-height: 0; }
 .doll { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; }
-.doll-layers { position: relative; height: min(640px, calc(100vh - 180px)); min-height: 420px; aspect-ratio: 629 / 1800; }
+:root { --doll-height: clamp(420px, calc(100vh - 180px), 640px); }
+.doll-layers { position: relative; height: var(--doll-height); aspect-ratio: 629 / 1800; }
 .doll-layers img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .auth { display: grid; grid-template-columns: 1fr 420px; gap: 24px; padding: 28px 36px; max-width: 1100px; min-height: 100vh; margin: 0 auto; }
 .auth .panel { justify-content: center; }
 .auth label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .auth input { border: 3px solid #2e2140; border-radius: 14px; padding: 10px 12px; }
-.wardrobe { display: grid; grid-template-columns: 300px 1fr 340px; grid-template-rows: auto 1fr; gap: 20px 24px; padding: 28px 36px; height: 100vh; min-height: 640px; }
+.wardrobe { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--doll-height) * 629 / 1800 + 96px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 24px; padding: 28px 36px; height: 100vh; min-height: 640px; }
 .wardrobe header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
-.items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.items li { display: flex; flex-direction: column; gap: 6px; }
-.items img { width: 100%; height: 130px; object-fit: contain; border-radius: 18px; background: #f3ecfb; }
-.upload { margin-top: auto; border: 3px dashed #2e2140; border-radius: 24px; padding: 12px; text-align: center; font-weight: 800; cursor: pointer; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.items li { position: relative; display: flex; flex-direction: column; gap: 6px; }
+.items img, .items svg { width: 100%; height: 110px; object-fit: contain; }
+.items .wear { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 18px; border-color: #f3ecfb; background: #f3ecfb; }
+.items .delete { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; line-height: 1; font-size: 20px; }
+.items .wear[aria-pressed="true"] { border-color: #6b4bb0; }
+.categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.categories button { min-height: 44px; padding: 0 4px; font-size: 13px; }
+.categories button[aria-pressed="true"] { background: #ffcf5c; }
+.items .queued { align-items: center; justify-content: center; text-align: center; min-height: 150px; padding: 8px; border: 3px dashed #6b4bb0; border-radius: 18px; font-weight: 800; font-size: 13px; }
+.file-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
+.queue-status, .failures { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.spinner { width: 32px; height: 32px; border-radius: 50%; border: 4px solid #d9c8f2; border-top-color: #6b4bb0; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.upload { flex-shrink: 0; border: 3px dashed #2e2140; border-radius: 24px; padding: 12px; text-align: center; font-weight: 800; cursor: pointer; }
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 @media (max-width: 900px) {
   .auth, .wardrobe { grid-template-columns: 1fr; height: auto; }

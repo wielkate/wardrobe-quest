@@ -52,7 +52,7 @@ final class ClothingGeneratorTests {
         assertEquals(0, layer.getRGB(0, 0) >>> 24);
         assertEquals(255, layer.getRGB(300, 500) >>> 24);
         assertEquals(2, comfy.inputsSeen.size());
-        assertTrue(comfy.requests.contains("POST /history"));
+        assertTrue(comfy.requests.contains("POST /api/history"));
         assertNoFiles();
     }
 
@@ -61,6 +61,7 @@ final class ClothingGeneratorTests {
         generate(comfy.url());
 
         assertEquals(ClothingCategory.TOP.prompt(), comfy.workflow.path("prompt").path("inputs").path("text").asString());
+        assertEquals("top, shirt, sweater", comfy.workflow.path("segment_prompt").path("inputs").path("text").asString());
         assertEquals(640, comfy.workflow.path("latent").path("inputs").path("width").asInt());
         assertEquals(1808, comfy.workflow.path("latent").path("inputs").path("height").asInt());
     }
@@ -88,7 +89,7 @@ final class ClothingGeneratorTests {
         comfy.mode = FakeComfy.Mode.HANG;
 
         assertFails(TIMEOUT, comfy.url());
-        assertTrue(comfy.requests.contains("POST /interrupt"));
+        assertTrue(comfy.requests.contains("POST /api/interrupt"));
     }
 
     @Test

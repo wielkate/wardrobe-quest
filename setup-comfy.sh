@@ -72,6 +72,6 @@ echo "==> Models (several GB, this takes a while)"
 download diffusion_models black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors
 download text_encoders Comfy-Org/z_image_turbo/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors
 download vae Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors
-download background_removal Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors
+download checkpoints Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors
 
 echo "Done. Start everything with ./dev.sh"

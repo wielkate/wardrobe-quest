@@ -25,6 +25,7 @@ final class Workflow {
         inputs(workflow, "doll").put("image", job.dollFile());
         inputs(workflow, "photo").put("image", job.photoFile());
         inputs(workflow, "prompt").put("text", job.prompt());
+        inputs(workflow, "segment_prompt").put("text", job.segmentPrompt());
         inputs(workflow, "noise").put("noise_seed", ThreadLocalRandom.current().nextLong(Long.MAX_VALUE));
         inputs(workflow, "latent").put("width", job.width()).put("height", job.height());
         inputs(workflow, "scheduler").put("width", job.width()).put("height", job.height());
@@ -44,6 +45,7 @@ final class Workflow {
         return (ObjectNode) workflow.path(node).path("inputs");
     }
 
-    record Job(String dollFile, String photoFile, String prompt, int width, int height, String outputPrefix) {
+    record Job(String dollFile, String photoFile, String prompt, String segmentPrompt, int width, int height,
+            String outputPrefix) {
     }
 }

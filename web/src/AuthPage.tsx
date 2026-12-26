@@ -34,7 +34,7 @@ export function AuthPage({ onLogin }: { onLogin: (email: string) => void }) {
   return (
     <main className="auth">
       <div className="stage">
-        <Doll />
+        <Doll layers={["/doll/sample-outfit.svg"]} caption="Sample outfit" />
       </div>
       <form className="panel" onSubmit={submit}>
         <h1>Wardrobe Quest</h1>

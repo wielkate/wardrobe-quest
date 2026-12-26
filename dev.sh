@@ -28,16 +28,21 @@ if [ -x "$comfy_dir/.venv/bin/python" ]; then
   comfy_dir="$(cd "$comfy_dir" && pwd)"
   export COMFY_INPUT_DIR="${COMFY_INPUT_DIR:-$comfy_dir/input}"
   export COMFY_OUTPUT_DIR="${COMFY_OUTPUT_DIR:-$comfy_dir/output}"
-  cpu_flag=""
+  gpu_flag=""
+  # macOS has no use for ComfyUI's dynamic VRAM (it needs Nvidia or AMD) but still tries to load it and
+  # warns. --highvram skips that; on Apple Silicon it changes nothing else, as memory is shared.
+  if [ "$(uname -s)" = Darwin ]; then
+    gpu_flag="--highvram"
+  fi
   if [ "$(uname -s)" = Linux ] && ! command -v nvidia-smi >/dev/null; then
-    cpu_flag="--cpu"
+    gpu_flag="--cpu"
     export COMFY_TIMEOUT="${COMFY_TIMEOUT:-30m}"
   fi
   if curl -sf -o /dev/null http://localhost:8188/system_stats; then
     echo "ComfyUI is already running."
   else
     # --cache-none keeps photos out of ComfyUI's memory cache.
-    (cd "$comfy_dir" && .venv/bin/python main.py --cache-none $cpu_flag) &
+    (cd "$comfy_dir" && .venv/bin/python main.py --cache-none $gpu_flag) &
   fi
 else
   echo "ComfyUI is not installed, so items cannot be drawn. Run ./setup-comfy.sh"
