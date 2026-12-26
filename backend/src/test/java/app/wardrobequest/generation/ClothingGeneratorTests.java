@@ -1,0 +1,138 @@
+package app.wardrobequest.generation;
+
+import static app.wardrobequest.generation.GenerationException.Reason.FAILED;
+import static app.wardrobequest.generation.GenerationException.Reason.OFFLINE;
+import static app.wardrobequest.generation.GenerationException.Reason.TIMEOUT;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.json.JsonMapper;
+
+final class ClothingGeneratorTests {
+
+    private static final Path DOLL = Path.of("../web/public/doll/base.png");
+    private static final byte[] PHOTO = {1, 2, 3};
+
+    @TempDir
+    Path input;
+
+    @TempDir
+    Path output;
+
+    private FakeComfy comfy;
+
+    @BeforeEach
+    void start() throws IOException {
+        comfy = new FakeComfy(input, output);
+    }
+
+    @AfterEach
+    void stop() {
+        comfy.close();
+    }
+
+    @Test
+    void returnsALayerOfTheDollsSizeAndDeletesEveryFile() throws IOException {
+        final var layer = ImageIO.read(new ByteArrayInputStream(generate(comfy.url())));
+
+        assertEquals(629, layer.getWidth());
+        assertEquals(1800, layer.getHeight());
+        assertEquals(0, layer.getRGB(0, 0) >>> 24);
+        assertEquals(255, layer.getRGB(300, 500) >>> 24);
+        assertEquals(2, comfy.inputsSeen.size());
+        assertTrue(comfy.requests.contains("POST /history"));
+        assertNoFiles();
+    }
+
+    @Test
+    void sendsTheCategoryPromptAndCanvasSize() {
+        generate(comfy.url());
+
+        assertEquals(ClothingCategory.TOP.prompt(), comfy.workflow.path("prompt").path("inputs").path("text").asString());
+        assertEquals(640, comfy.workflow.path("latent").path("inputs").path("width").asInt());
+        assertEquals(1808, comfy.workflow.path("latent").path("inputs").path("height").asInt());
+    }
+
+    @Test
+    void reportsAFailedJobAndDeletesEveryFile() {
+        comfy.mode = FakeComfy.Mode.ERROR;
+        assertFails(FAILED, comfy.url());
+    }
+
+    @Test
+    void reportsARejectedWorkflow() {
+        comfy.mode = FakeComfy.Mode.REJECT;
+        assertFails(FAILED, comfy.url());
+    }
+
+    @Test
+    void reportsAnEmptyResult() {
+        comfy.mode = FakeComfy.Mode.EMPTY_IMAGE;
+        assertFails(FAILED, comfy.url());
+    }
+
+    @Test
+    void cancelsAJobThatTakesTooLong() {
+        comfy.mode = FakeComfy.Mode.HANG;
+
+        assertFails(TIMEOUT, comfy.url());
+        assertTrue(comfy.requests.contains("POST /interrupt"));
+    }
+
+    @Test
+    void reportsThatComfyIsOfflineAndDeletesEveryFile() {
+        final var url = comfy.url();
+        comfy.close();
+
+        assertFails(OFFLINE, url);
+    }
+
+    @Test
+    void writesNothingWhenAFolderIsMissing() {
+        final var properties = properties(comfy.url(), input, output.resolve("missing"));
+
+        final var failure = assertThrows(GenerationException.class,
+                () -> generator(properties).generate(ClothingCategory.TOP, PHOTO, "jpg"));
+
+        assertEquals(OFFLINE, failure.reason());
+        assertNoFiles();
+    }
+
+    private void assertFails(final GenerationException.Reason reason, final URI url) {
+        final var failure = assertThrows(GenerationException.class, () -> generate(url));
+
+        assertEquals(reason, failure.reason());
+        assertNoFiles();
+    }
+
+    private byte[] generate(final URI url) {
+        return generator(properties(url, input, output)).generate(ClothingCategory.TOP, PHOTO, "jpg");
+    }
+
+    private void assertNoFiles() {
+        assertEquals(0, input.toFile().list().length);
+        assertTrue(!Files.exists(output) || output.toFile().list().length == 0);
+    }
+
+    private static ComfyProperties properties(final URI url, final Path input, final Path output) {
+        return new ComfyProperties(url, input.toString(), output.toString(), DOLL.toString(), Duration.ofMillis(300), Duration.ofMillis(10));
+    }
+
+    private static ClothingGenerator generator(final ComfyProperties properties) {
+        final var json = JsonMapper.builder().build();
+        return new ClothingGenerator(new ComfyClient(properties, json), new Workflow(json),
+                new SharedFolders(properties), new DollCanvas(properties));
+    }
+}
