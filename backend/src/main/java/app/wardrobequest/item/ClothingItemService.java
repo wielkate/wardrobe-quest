@@ -3,6 +3,7 @@ package app.wardrobequest.item;
 import app.wardrobequest.generation.ClothingCategory;
 import app.wardrobequest.generation.ClothingGenerator;
 import app.wardrobequest.storage.FileStorage;
+import app.wardrobequest.storage.ImageType;
 import app.wardrobequest.user.DollModel;
 import java.util.List;
 import java.util.UUID;

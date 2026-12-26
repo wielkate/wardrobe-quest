@@ -1,4 +1,4 @@
-export type DollModel = "BLONDE_WAVES" | "RED_WAVES" | "BLACK_STRAIGHT" | "DARK_BRAID" | "BRAIDS";
+export type DollModel = "BLONDE_WAVES" | "RED_WAVES" | "BLACK_STRAIGHT" | "DARK_BRAID" | "BRAIDS" | "PHOTO";
 
 export const DOLLS: { id: DollModel; label: string; image: string }[] = [
   { id: "BLONDE_WAVES", label: "Katy", image: "/doll/base.png" },
@@ -8,6 +8,8 @@ export const DOLLS: { id: DollModel; label: string; image: string }[] = [
   { id: "BRAIDS", label: "Amara", image: "/doll/models/braids.png" },
 ];
 
+export const PHOTO_DOLL_IMAGE = "/api/doll/photo/image";
+
 export function dollImage(model: DollModel): string {
-  return DOLLS.find(({ id }) => id === model)!.image;
+  return DOLLS.find(({ id }) => id === model)?.image ?? PHOTO_DOLL_IMAGE;
 }

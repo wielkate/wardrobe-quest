@@ -1,0 +1,9 @@
+{
+  "drawing": {"class_type": "LoadImage", "inputs": {"image": ""}},
+  "segmenter": {"class_type": "CheckpointLoaderSimple", "inputs": {"ckpt_name": "sam3.1_multiplex_fp16.safetensors"}},
+  "segment_prompt": {"class_type": "CLIPTextEncode", "inputs": {"clip": ["segmenter", 1], "text": "person"}},
+  "segment": {"class_type": "SAM3_Detect", "inputs": {"model": ["segmenter", 0], "image": ["drawing", 0], "conditioning": ["segment_prompt", 0], "threshold": 0.5, "refine_iterations": 2, "individual_masks": false}},
+  "transparent": {"class_type": "InvertMask", "inputs": {"mask": ["segment", 0]}},
+  "cutout": {"class_type": "JoinImageWithAlpha", "inputs": {"image": ["drawing", 0], "alpha": ["transparent", 0]}},
+  "save": {"class_type": "SaveImage", "inputs": {"images": ["cutout", 0], "filename_prefix": "wardrobe"}}
+}
