@@ -45,7 +45,7 @@ export OPENROUTER_API_KEY=...
 ./dev.sh
 ```
 
-Without a key the photo option is hidden.
+Without a key the photo option is hidden. ComfyUI must be running too: its SAM model removes the drawing's background.
 
 The photo is sent to Google's image model through OpenRouter after the user confirms they are 18 or older, that the
 photo is of them and that they agree to sending it. The backend never saves the photo, only the drawing, which is

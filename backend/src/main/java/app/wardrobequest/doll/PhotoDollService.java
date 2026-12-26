@@ -1,5 +1,7 @@
 package app.wardrobequest.doll;
 
+import app.wardrobequest.generation.BackgroundRemover;
+import app.wardrobequest.generation.GenerationException;
 import app.wardrobequest.storage.FileStorage;
 import app.wardrobequest.storage.ImageType;
 import app.wardrobequest.user.UserRepository;
@@ -16,16 +18,19 @@ final class PhotoDollService {
 
     private final UserRepository users;
     private final FileStorage files;
-    private final PhotoDollArtist artist;
-    private final PhotoDollCanvas canvas;
-    private final PhotoDollProperties properties;
+    private final OpenRouterClient openRouter;
+    private final BackgroundRemover backgroundRemover;
+    private final DollImages images;
+    private final OpenRouterProperties properties;
 
-    PhotoDollService(final UserRepository users, final FileStorage files, final PhotoDollArtist artist,
-            final PhotoDollCanvas canvas, final PhotoDollProperties properties) {
+    PhotoDollService(final UserRepository users, final FileStorage files, final OpenRouterClient openRouter,
+            final BackgroundRemover backgroundRemover, final DollImages images,
+            final OpenRouterProperties properties) {
         this.users = users;
         this.files = files;
-        this.artist = artist;
-        this.canvas = canvas;
+        this.openRouter = openRouter;
+        this.backgroundRemover = backgroundRemover;
+        this.images = images;
         this.properties = properties;
     }
 
@@ -42,11 +47,21 @@ final class PhotoDollService {
         if (!users.startPhotoDrawing(email, DRAWING_LIMIT)) {
             throw new PhotoDollException(PhotoDollException.Reason.LIMIT);
         }
-        final var doll = canvas.doll(artist.draw(canvas.reference(), photo, type));
+        final var doll = images.fit(removeBackground(openRouter.draw(images.reference(), photo, type)));
         final var key = UUID.randomUUID().toString();
         files.put(key, doll);
         delete(email);
         users.savePhotoDoll(email, key);
+    }
+
+    private byte[] removeBackground(final byte[] drawing) {
+        final var type = ImageType.detect(drawing)
+                .orElseThrow(() -> new PhotoDollException(PhotoDollException.Reason.FAILED));
+        try {
+            return backgroundRemover.remove(drawing, type.extension());
+        } catch (final GenerationException exception) {
+            throw new PhotoDollException(PhotoDollException.Reason.UNAVAILABLE);
+        }
     }
 
     byte[] read(final String email) {

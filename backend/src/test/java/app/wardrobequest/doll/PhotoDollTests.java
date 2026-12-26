@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import app.wardrobequest.TestDatabaseConfiguration;
 import app.wardrobequest.TestStorageConfiguration;
+import app.wardrobequest.generation.BackgroundRemover;
 import app.wardrobequest.user.UserRepository;
 import com.sun.net.httpserver.HttpServer;
 import java.io.ByteArrayInputStream;
@@ -23,6 +24,7 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -31,6 +33,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -43,6 +46,9 @@ final class PhotoDollTests {
 
     private static HttpServer openRouter;
     private static String answer;
+
+    @MockitoBean
+    private BackgroundRemover backgroundRemover;
 
     private final MockMvc mvc;
     private final UserRepository users;
@@ -64,8 +70,8 @@ final class PhotoDollTests {
             exchange.close();
         });
         openRouter.start();
-        registry.add("app.photo-doll.url", () -> "http://localhost:" + openRouter.getAddress().getPort());
-        registry.add("app.photo-doll.api-key", () -> "test-key");
+        registry.add("app.openrouter.url", () -> "http://localhost:" + openRouter.getAddress().getPort());
+        registry.add("app.openrouter.api-key", () -> "test-key");
     }
 
     @AfterAll
@@ -73,11 +79,12 @@ final class PhotoDollTests {
         openRouter.stop(0);
     }
 
-    /** The model answers with the original doll on white, as a real drawing would be framed. */
+    /** OpenRouter and SAM both answer with the original doll on white, as a real drawing would be framed. */
     @BeforeEach
     void draws() throws IOException {
         final var doll = Files.readAllBytes(Path.of("../web/public/doll/base.png"));
         answer = "{\"data\":[{\"b64_json\":\"%s\"}]}".formatted(Base64.getEncoder().encodeToString(doll));
+        Mockito.when(backgroundRemover.remove(Mockito.any(), Mockito.anyString())).thenReturn(doll);
     }
 
     @Test

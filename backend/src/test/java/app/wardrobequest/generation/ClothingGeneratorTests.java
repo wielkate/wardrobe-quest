@@ -69,6 +69,17 @@ final class ClothingGeneratorTests {
     }
 
     @Test
+    void removesABackgroundAndDeletesEveryFile() {
+        final var properties = properties(comfy.url(), input, output);
+        final var remover = new BackgroundRemover(new ComfyClient(properties, JsonMapper.builder().build()),
+                new SharedFolders(properties), JsonMapper.builder().build());
+
+        assertTrue(remover.remove(PHOTO, "png").length > 0);
+        assertEquals("person", comfy.workflow.path("segment_prompt").path("inputs").path("text").asString());
+        assertNoFiles();
+    }
+
+    @Test
     void sendsTheCategoryPromptAndCanvasSize() {
         generate(comfy.url());
 

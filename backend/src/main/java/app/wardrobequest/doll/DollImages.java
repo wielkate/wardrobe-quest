@@ -3,81 +3,90 @@ package app.wardrobequest.doll;
 import java.awt.Color;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
-import java.util.ArrayDeque;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 /**
- * Turns a drawing on white into a transparent doll on the shared canvas. Its hands and feet are moved onto
- * those of the original doll, so clothing layers line up.
+ * The reference sent to OpenRouter, and the fitting of the result: its hands and feet are moved onto those
+ * of the original doll, so clothing layers line up.
  */
-final class DollCutout {
+@Component
+final class DollImages {
 
-    private static final int WHITE = 238;
-    /** Smaller enclosed white areas are eyes, teeth or highlights. */
-    private static final int HOLE_PIXELS = 30;
-    private static final double FACE_BOTTOM = 1.0 / 3;
     /** Rows below this hold the hands and feet, which hair does not widen. */
     private static final double HANDS_TOP = 0.44;
     private static final double MAX_RESCALE = 1.25;
 
-    private DollCutout() {
+    static {
+        // ImageIO would otherwise buffer images in temporary files.
+        ImageIO.setUseCache(false);
     }
 
-    static BufferedImage cut(final BufferedImage drawing, final BufferedImage original) {
-        final var scaled = scaleToHeight(drawing, original.getHeight());
-        removeBackground(scaled);
-        return align(scaled, original);
+    private final Path original;
+
+    DollImages(@Value("${app.comfy.doll-dir}") final String dollDir) {
+        this.original = Path.of(dollDir).resolve("base.png");
+    }
+
+    /** The original doll, centred on a white 9:16 sheet. */
+    byte[] reference() {
+        final var doll = original();
+        final var width = doll.getHeight() * 9 / 16;
+        final var sheet = new BufferedImage(width, doll.getHeight(), BufferedImage.TYPE_INT_RGB);
+        final var graphics = sheet.createGraphics();
+        graphics.setColor(Color.WHITE);
+        graphics.fillRect(0, 0, width, doll.getHeight());
+        graphics.drawImage(doll, (width - doll.getWidth()) / 2, 0, null);
+        graphics.dispose();
+        return png(sheet);
+    }
+
+    byte[] fit(final byte[] cutout) {
+        try {
+            final var image = ImageIO.read(new ByteArrayInputStream(cutout));
+            if (image == null) {
+                throw new PhotoDollException(PhotoDollException.Reason.FAILED);
+            }
+            final var doll = original();
+            return png(align(scaleToHeight(image, doll.getHeight()), doll));
+        } catch (final IOException exception) {
+            throw new PhotoDollException(PhotoDollException.Reason.FAILED);
+        }
+    }
+
+    private BufferedImage original() {
+        try {
+            return ImageIO.read(new ByteArrayInputStream(Files.readAllBytes(original)));
+        } catch (final IOException exception) {
+            throw new UncheckedIOException("Cannot read the doll image", exception);
+        }
+    }
+
+    private static byte[] png(final BufferedImage image) {
+        try {
+            final var bytes = new ByteArrayOutputStream();
+            ImageIO.write(image, "png", bytes);
+            return bytes.toByteArray();
+        } catch (final IOException exception) {
+            throw new UncheckedIOException(exception);
+        }
     }
 
     private static BufferedImage scaleToHeight(final BufferedImage image, final int height) {
         final var width = Math.round((float) image.getWidth() * height / image.getHeight());
         final var scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
         final var graphics = scaled.createGraphics();
-        graphics.setColor(Color.WHITE);
-        graphics.fillRect(0, 0, width, height);
         graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         graphics.drawImage(image, 0, 0, width, height, null);
         graphics.dispose();
         return scaled;
-    }
-
-    /** Clears white areas that reach the edge, and larger enclosed ones below the face. */
-    private static void removeBackground(final BufferedImage image) {
-        final var width = image.getWidth();
-        final var height = image.getHeight();
-        final var pixels = image.getRGB(0, 0, width, height, null, 0, width);
-        final var seen = new boolean[pixels.length];
-        final var area = new int[pixels.length];
-        final var queue = new ArrayDeque<Integer>();
-        for (var start = 0; start < pixels.length; start++) {
-            if (seen[start] || !isWhite(pixels[start])) {
-                continue;
-            }
-            var size = 0;
-            var touchesEdge = false;
-            var rows = 0L;
-            seen[start] = true;
-            queue.add(start);
-            while (!queue.isEmpty()) {
-                final int index = queue.remove();
-                final var x = index % width;
-                final var y = index / width;
-                area[size++] = index;
-                rows += y;
-                touchesEdge |= x == 0 || y == 0 || x == width - 1 || y == height - 1;
-                for (final var next : new int[] {x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1,
-                        index - width, index + width}) {
-                    if (next >= 0 && next < pixels.length && !seen[next] && isWhite(pixels[next])) {
-                        seen[next] = true;
-                        queue.add(next);
-                    }
-                }
-            }
-            if (touchesEdge || size > HOLE_PIXELS && rows / size > height * FACE_BOTTOM) {
-                for (var i = 0; i < size; i++) {
-                    image.setRGB(area[i] % width, area[i] / width, 0);
-                }
-            }
-        }
     }
 
     private static BufferedImage align(final BufferedImage doll, final BufferedImage original) {
@@ -115,10 +124,6 @@ final class DollCutout {
             throw new PhotoDollException(PhotoDollException.Reason.FAILED);
         }
         return new Extent(left, right + 1, bottom + 1);
-    }
-
-    private static boolean isWhite(final int argb) {
-        return (argb >> 16 & 0xFF) >= WHITE && (argb >> 8 & 0xFF) >= WHITE && (argb & 0xFF) >= WHITE;
     }
 
     private record Extent(int left, int right, int bottom) {

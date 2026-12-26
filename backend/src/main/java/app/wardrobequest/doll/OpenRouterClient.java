@@ -10,15 +10,17 @@ import java.time.Duration;
 import java.util.Base64;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 
 /** Asks Google's image model, through OpenRouter, to draw a doll that looks like the person in a photo. */
 @Component
-final class PhotoDollArtist {
+@EnableConfigurationProperties(OpenRouterProperties.class)
+final class OpenRouterClient {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PhotoDollArtist.class);
+    private static final Logger LOG = LoggerFactory.getLogger(OpenRouterClient.class);
     private static final String MODEL = "google/gemini-3.1-flash-image";
     private static final Duration TIMEOUT = Duration.ofSeconds(120);
     private static final String PROMPT = """
@@ -33,9 +35,9 @@ final class PhotoDollArtist {
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final JsonMapper json;
-    private final PhotoDollProperties properties;
+    private final OpenRouterProperties properties;
 
-    PhotoDollArtist(final JsonMapper json, final PhotoDollProperties properties) {
+    OpenRouterClient(final JsonMapper json, final OpenRouterProperties properties) {
         this.json = json;
         this.properties = properties;
     }

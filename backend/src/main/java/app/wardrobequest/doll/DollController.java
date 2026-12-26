@@ -9,7 +9,9 @@ import java.security.Principal;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -69,6 +71,11 @@ final class DollController {
                 .cacheControl(CacheControl.noStore())
                 .contentType(MediaType.IMAGE_PNG)
                 .body(photoDolls.read(principal.getName()));
+    }
+
+    @ExceptionHandler
+    static ProblemDetail handle(final PhotoDollException exception) {
+        return ProblemDetail.forStatusAndDetail(exception.reason().status(), exception.getMessage());
     }
 
     record DollChoice(@NotNull DollModel model) {

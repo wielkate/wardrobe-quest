@@ -7,7 +7,7 @@ public enum DollModel {
     BLACK_STRAIGHT("models/black-straight.png"),
     DARK_BRAID("models/dark-braid.png"),
     BRAIDS("models/braids.png"),
-    // Clothes are drawn on the original doll, so the user's likeness never reaches the local generator.
+    // Clothes are drawn on the original doll, so the user's likeness is never redrawn by the local model.
     PHOTO("base.png");
 
     private final String file;
