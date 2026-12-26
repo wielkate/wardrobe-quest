@@ -1,10 +1,10 @@
-package app.wardrobequest.item;
+package app.wardrobequest.storage;
 
 import java.util.Arrays;
 import java.util.Optional;
 
 /** Recognizes an image by its first bytes, because the client's content type can lie. */
-enum ImageType {
+public enum ImageType {
     JPEG("image/jpeg", "jpg"),
     PNG("image/png", "png"),
     WEBP("image/webp", "webp");
@@ -22,15 +22,15 @@ enum ImageType {
         this.extension = extension;
     }
 
-    String contentType() {
+    public String contentType() {
         return contentType;
     }
 
-    String extension() {
+    public String extension() {
         return extension;
     }
 
-    static Optional<ImageType> detect(final byte[] content) {
+    public static Optional<ImageType> detect(final byte[] content) {
         if (hasAt(content, 0, JPEG_START)) {
             return Optional.of(JPEG);
         }
