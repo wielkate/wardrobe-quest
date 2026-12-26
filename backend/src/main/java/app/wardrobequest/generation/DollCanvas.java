@@ -1,5 +1,6 @@
 package app.wardrobequest.generation;
 
+import app.wardrobequest.user.DollModel;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -25,14 +26,14 @@ final class DollCanvas {
         ImageIO.setUseCache(false);
     }
 
-    private final Path base;
+    private final Path folder;
 
     DollCanvas(final ComfyProperties properties) {
-        this.base = Path.of(properties.dollBase());
+        this.folder = Path.of(properties.dollDir());
     }
 
-    Reference reference() {
-        final var doll = read(base);
+    Reference reference(final DollModel model) {
+        final var doll = read(folder.resolve(model.file()));
         final var width = roundUp(doll.getWidth());
         final var height = roundUp(doll.getHeight());
         final var padded = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -45,8 +46,8 @@ final class DollCanvas {
     }
 
     /** Returns a transparent PNG of the doll's size, without the metadata ComfyUI embeds. */
-    byte[] toLayer(final byte[] generated) {
-        final var doll = read(base);
+    byte[] toLayer(final DollModel model, final byte[] generated) {
+        final var doll = read(folder.resolve(model.file()));
         final var source = decode(generated);
         if (source.getWidth() < doll.getWidth() || source.getHeight() < doll.getHeight()
                 || !source.getColorModel().hasAlpha()) {

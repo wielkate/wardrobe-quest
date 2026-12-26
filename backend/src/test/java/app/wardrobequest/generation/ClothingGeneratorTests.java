@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import app.wardrobequest.user.DollModel;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
@@ -18,11 +19,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import tools.jackson.databind.json.JsonMapper;
 
 final class ClothingGeneratorTests {
 
-    private static final Path DOLL = Path.of("../web/public/doll/base.png");
+    private static final Path DOLLS = Path.of("../web/public/doll");
     private static final byte[] PHOTO = {1, 2, 3};
 
     @TempDir
@@ -54,6 +57,15 @@ final class ClothingGeneratorTests {
         assertEquals(2, comfy.inputsSeen.size());
         assertTrue(comfy.requests.contains("POST /api/history"));
         assertNoFiles();
+    }
+
+    @ParameterizedTest
+    @EnumSource(DollModel.class)
+    void everyDollHasTheSameCanvas(final DollModel doll) {
+        final var reference = new DollCanvas(properties(comfy.url(), input, output)).reference(doll);
+
+        assertEquals(640, reference.width());
+        assertEquals(1808, reference.height());
     }
 
     @Test
@@ -105,7 +117,7 @@ final class ClothingGeneratorTests {
         final var properties = properties(comfy.url(), input, output.resolve("missing"));
 
         final var failure = assertThrows(GenerationException.class,
-                () -> generator(properties).generate(ClothingCategory.TOP, PHOTO, "jpg"));
+                () -> generator(properties).generate(DollModel.BLONDE_WAVES, ClothingCategory.TOP, PHOTO, "jpg"));
 
         assertEquals(OFFLINE, failure.reason());
         assertNoFiles();
@@ -119,7 +131,7 @@ final class ClothingGeneratorTests {
     }
 
     private byte[] generate(final URI url) {
-        return generator(properties(url, input, output)).generate(ClothingCategory.TOP, PHOTO, "jpg");
+        return generator(properties(url, input, output)).generate(DollModel.BLONDE_WAVES, ClothingCategory.TOP, PHOTO, "jpg");
     }
 
     private void assertNoFiles() {
@@ -128,7 +140,7 @@ final class ClothingGeneratorTests {
     }
 
     private static ComfyProperties properties(final URI url, final Path input, final Path output) {
-        return new ComfyProperties(url, input.toString(), output.toString(), DOLL.toString(), Duration.ofMillis(300), Duration.ofMillis(10));
+        return new ComfyProperties(url, input.toString(), output.toString(), DOLLS.toString(), Duration.ofMillis(300), Duration.ofMillis(10));
     }
 
     private static ClothingGenerator generator(final ComfyProperties properties) {

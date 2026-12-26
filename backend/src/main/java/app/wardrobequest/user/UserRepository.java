@@ -20,8 +20,15 @@ public class UserRepository {
                 .update();
     }
 
+    public void chooseDoll(final String email, final DollModel doll) {
+        jdbc.sql("UPDATE app_user SET doll = ? WHERE lower(email) = lower(?)")
+                .param(doll.name())
+                .param(email)
+                .update();
+    }
+
     public Optional<User> findByEmail(final String email) {
-        return jdbc.sql("SELECT id, email, password_hash FROM app_user WHERE lower(email) = lower(?)")
+        return jdbc.sql("SELECT id, email, password_hash, doll FROM app_user WHERE lower(email) = lower(?)")
                 .param(email)
                 .query(User.class)
                 .optional();
