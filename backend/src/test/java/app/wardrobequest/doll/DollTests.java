@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.wardrobequest.TestDatabaseConfiguration;
+import app.wardrobequest.TestStorageConfiguration;
 import app.wardrobequest.user.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +21,7 @@ import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestDatabaseConfiguration.class)
+@Import({TestDatabaseConfiguration.class, TestStorageConfiguration.class})
 final class DollTests {
 
     private final MockMvc mvc;
@@ -36,7 +37,7 @@ final class DollTests {
     void aNewUserHasNoDollUntilChoosingOne() throws Exception {
         users.insert("doll@example.com", "unused");
 
-        expectDoll("doll@example.com", "{\"model\":null}");
+        expectDoll("doll@example.com", "{\"model\":null,\"photoDoll\":false}");
         choose("doll@example.com", "BRAIDS").andExpect(status().isNoContent());
         expectDoll("doll@example.com", "{\"model\":\"BRAIDS\"}");
     }
