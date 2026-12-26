@@ -70,7 +70,6 @@ export function WardrobePage({ email, onLogout }: { email: string; onLogout: () 
   }
 
   function remove(id: string) {
-    if (!window.confirm("Delete this item?")) return;
     run(async () => {
       await deleteItem(id);
       setWorn((current) => takeOff(current, id));
