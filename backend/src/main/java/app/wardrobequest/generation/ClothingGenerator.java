@@ -1,5 +1,6 @@
 package app.wardrobequest.generation;
 
+import app.wardrobequest.user.DollModel;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -24,11 +25,11 @@ public final class ClothingGenerator {
     }
 
     /** @param extension the photo's file type, such as "jpg" */
-    public byte[] generate(final ClothingCategory category, final byte[] photo, final String extension) {
+    public byte[] generate(final DollModel doll, final ClothingCategory category, final byte[] photo, final String extension) {
         folders.requireAvailable();
         final var jobId = UUID.randomUUID().toString();
         final var prefix = SharedFolders.PREFIX + jobId;
-        final var reference = canvas.reference();
+        final var reference = canvas.reference(doll);
         var finished = false;
         try {
             final var job = new Workflow.Job(prefix + "-doll.png", prefix + "-photo." + extension,
@@ -37,7 +38,7 @@ public final class ClothingGenerator {
             folders.writeInput(job.dollFile(), reference.png());
             folders.writeInput(job.photoFile(), photo);
             comfy.submit(jobId, workflow.build(job));
-            final var layer = canvas.toLayer(folders.readOutput(comfy.await(jobId)));
+            final var layer = canvas.toLayer(doll, folders.readOutput(comfy.await(jobId)));
             finished = true;
             return layer;
         } finally {

@@ -1,7 +1,10 @@
 package app.wardrobequest.item;
 
 import app.wardrobequest.generation.ClothingCategory;
+import app.wardrobequest.user.DollModel;
+import app.wardrobequest.user.User;
 import app.wardrobequest.user.UserRepository;
+import java.util.Objects;
 import java.io.IOException;
 import java.security.Principal;
 import java.util.List;
@@ -35,7 +38,10 @@ final class ClothingItemController {
     @ResponseStatus(HttpStatus.CREATED)
     ItemResponse add(final Principal principal, @RequestParam final ClothingCategory category,
             @RequestParam final MultipartFile file) throws IOException {
-        return new ItemResponse(items.add(ownerId(principal), category, file.getBytes()), category);
+        final var owner = owner(principal);
+        // Until quest 0 has a screen, a user without a choice gets the original doll.
+        final var doll = Objects.requireNonNullElse(owner.doll(), DollModel.BLONDE_WAVES);
+        return new ItemResponse(items.add(owner.id(), doll, category, file.getBytes()), category);
     }
 
     @GetMapping
@@ -60,7 +66,11 @@ final class ClothingItemController {
     }
 
     private UUID ownerId(final Principal principal) {
-        return users.findByEmail(principal.getName()).orElseThrow().id();
+        return owner(principal).id();
+    }
+
+    private User owner(final Principal principal) {
+        return users.findByEmail(principal.getName()).orElseThrow();
     }
 
     record ItemResponse(UUID id, ClothingCategory category) {

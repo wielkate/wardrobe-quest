@@ -3,6 +3,7 @@ package app.wardrobequest.item;
 import app.wardrobequest.generation.ClothingCategory;
 import app.wardrobequest.generation.ClothingGenerator;
 import app.wardrobequest.storage.FileStorage;
+import app.wardrobequest.user.DollModel;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -24,10 +25,10 @@ final class ClothingItemService {
     }
 
     /** Stores only the generated layer. The photo itself is never saved. */
-    UUID add(final UUID ownerId, final ClothingCategory category, final byte[] photo) {
+    UUID add(final UUID ownerId, final DollModel doll, final ClothingCategory category, final byte[] photo) {
         final var type = ImageType.detect(photo)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNSUPPORTED_MEDIA_TYPE));
-        final var layer = generator.generate(category, photo, type.extension());
+        final var layer = generator.generate(doll, category, photo, type.extension());
         final var fileKey = UUID.randomUUID().toString();
         files.put(fileKey, layer);
         return items.insert(ownerId, fileKey, ImageType.PNG.contentType(), category);

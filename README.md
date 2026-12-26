@@ -70,7 +70,7 @@ The backend reads these environment variables:
 | `COMFY_INPUT_DIR` | `../../ComfyUI/input` (relative to `backend/`) |
 | `COMFY_OUTPUT_DIR` | `../../ComfyUI/output` |
 | `COMFY_TIMEOUT` | `3m` |
-| `DOLL_BASE` | `../web/public/doll/base.png` |
+| `DOLL_DIR` | `../web/public/doll` |
 
 The workflow is `backend/src/main/resources/comfy/flux2-klein-item.json` (API format). Its node IDs are
 used by the backend, so keep them when you edit it.

@@ -9,5 +9,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * a web application cannot bind a relative path that starts with ".." to {@code Path}.
  */
 @ConfigurationProperties("app.comfy")
-record ComfyProperties(URI url, String inputDir, String outputDir, String dollBase, Duration timeout, Duration pollInterval) {
+record ComfyProperties(URI url, String inputDir, String outputDir, String dollDir, Duration timeout, Duration pollInterval) {
 }
