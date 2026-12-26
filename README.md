@@ -36,7 +36,21 @@ On macOS, `dev.sh` starts Colima if it is not running.
 
 ## Quest 0
 
-After registering, choose one of five dolls. New clothes are drawn on that doll.
+After registering, choose one of five ready-made dolls, or have one drawn from your own photo. You can change it later.
+
+Drawing from a photo needs an [OpenRouter](https://openrouter.ai) key with credit, set before starting:
+
+```sh
+export OPENROUTER_API_KEY=...
+./dev.sh
+```
+
+Without a key the photo option is hidden.
+
+The photo is sent to Google's image model through OpenRouter after the user confirms they are 18 or older, that the
+photo is of them and that they agree to sending it. The backend never saves the photo, only the drawing, which is
+deleted when the user picks a ready-made doll. The model is fixed in code because its safety filter cannot be turned
+off. Each account gets five drawings. Google's API terms are for adults only, so do not offer the app to children.
 
 ## Wardrobe
 
