@@ -41,8 +41,9 @@ if [ -x "$comfy_dir/.venv/bin/python" ]; then
   if curl -sf -o /dev/null http://localhost:8188/system_stats; then
     echo "ComfyUI is already running."
   else
-    # --cache-none keeps photos out of ComfyUI's memory cache.
-    (cd "$comfy_dir" && .venv/bin/python main.py --cache-none $gpu_flag) &
+    # --cache-classic keeps the models loaded between items. It also keeps the last job in memory,
+    # photo included, until the next one starts or ComfyUI stops.
+    (cd "$comfy_dir" && .venv/bin/python main.py --cache-classic $gpu_flag) &
   fi
 else
   echo "ComfyUI is not installed, so items cannot be drawn. Run ./setup-comfy.sh"
