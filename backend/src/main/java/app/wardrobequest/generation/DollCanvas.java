@@ -45,7 +45,7 @@ final class DollCanvas {
     }
 
     /** Returns a transparent PNG of the doll's size, without the metadata ComfyUI embeds. */
-    byte[] toLayer(final byte[] generated, final ClothingCategory category) {
+    byte[] toLayer(final byte[] generated) {
         final var doll = read(base);
         final var source = decode(generated);
         if (source.getWidth() < doll.getWidth() || source.getHeight() < doll.getHeight()
@@ -56,10 +56,20 @@ final class DollCanvas {
         final var graphics = layer.createGraphics();
         graphics.drawImage(source, 0, 0, null);
         graphics.dispose();
-        if (LayerFit.drawnBounds(layer).isEmpty()) {
+        if (isEmpty(layer)) {
             throw new GenerationException(GenerationException.Reason.FAILED);
         }
-        return png(category.area().map((final var area) -> LayerFit.into(layer, area)).orElse(layer));
+        return png(layer);
+    }
+
+    private static boolean isEmpty(final BufferedImage image) {
+        final var pixels = image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
+        for (final var pixel : pixels) {
+            if ((pixel >>> 24) > 127) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static int roundUp(final int side) {

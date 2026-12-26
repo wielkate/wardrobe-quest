@@ -32,11 +32,12 @@ public final class ClothingGenerator {
         var finished = false;
         try {
             final var job = new Workflow.Job(prefix + "-doll.png", prefix + "-photo." + extension,
-                    category.prompt(), reference.width(), reference.height(), prefix);
+                    category.prompt(), category.segmentPrompt(),
+                    reference.width(), reference.height(), prefix);
             folders.writeInput(job.dollFile(), reference.png());
             folders.writeInput(job.photoFile(), photo);
             comfy.submit(jobId, workflow.build(job));
-            final var layer = canvas.toLayer(folders.readOutput(comfy.await(jobId)), category);
+            final var layer = canvas.toLayer(folders.readOutput(comfy.await(jobId)));
             finished = true;
             return layer;
         } finally {

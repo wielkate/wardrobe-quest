@@ -43,7 +43,7 @@ A dress replaces the top and bottom.
 
 ## ComfyUI (item generation)
 
-Items are drawn by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
+Items are drawn fitted to the doll by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
 The backend and ComfyUI must see the same input and output folders, so run them on one machine or mount the folders.
 
 Set it up once from the terminal (macOS with Apple Silicon, or Linux; on Windows use WSL):
@@ -60,7 +60,7 @@ An NVIDIA GPU or Apple Silicon is strongly recommended; on a CPU one item can ta
 such as one on an external drive.
 
 No custom nodes are needed. The models are FLUX.2 klein 4B (draws the item), its text encoder and VAE,
-and BiRefNet (removes the background, runs locally, free).
+and SAM 3.1 (cuts the item out of the dressed doll, runs locally, free under Meta's SAM license).
 
 The backend reads these environment variables:
 

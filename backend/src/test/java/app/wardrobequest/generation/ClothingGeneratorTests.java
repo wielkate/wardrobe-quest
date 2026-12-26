@@ -61,6 +61,7 @@ final class ClothingGeneratorTests {
         generate(comfy.url());
 
         assertEquals(ClothingCategory.TOP.prompt(), comfy.workflow.path("prompt").path("inputs").path("text").asString());
+        assertEquals("top, shirt, sweater", comfy.workflow.path("segment_prompt").path("inputs").path("text").asString());
         assertEquals(640, comfy.workflow.path("latent").path("inputs").path("width").asInt());
         assertEquals(1808, comfy.workflow.path("latent").path("inputs").path("height").asInt());
     }
