@@ -38,10 +38,13 @@ button.primary { background: #ffcf5c; }
 .upload { flex-shrink: 0; border: 3px dashed #2e2140; border-radius: 24px; padding: 12px; text-align: center; font-weight: 800; cursor: pointer; }
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .picker { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 1200px; min-height: 100vh; margin: 0 auto; padding: 28px 36px; }
-.choices { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; width: 100%; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; width: 100%; }
 .choices button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 8px; background: #d9c8f2; border-radius: 140px 140px 24px 24px; }
 .choices img { width: 100%; height: clamp(300px, calc(100vh - 260px), 600px); object-fit: contain; }
 .choices button[aria-pressed="true"] { background: #ffcf5c; }
+.choices .placeholder { display: grid; place-items: center; height: clamp(300px, calc(100vh - 260px), 600px); font-size: 64px; }
+.photo-form { max-width: 560px; overflow: visible; }
+.photo-form label { display: flex; gap: 10px; align-items: flex-start; }
 @media (max-width: 900px) {
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auth, .wardrobe { grid-template-columns: 1fr; height: auto; }

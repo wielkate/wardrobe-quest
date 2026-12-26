@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
-import { currentDoll, currentEmail } from "./api";
+import { currentEmail, type DollState, dollState } from "./api";
 import { AuthPage } from "./AuthPage";
 import { DollPickerPage } from "./DollPickerPage";
-import type { DollModel } from "./dolls";
 import { WardrobePage } from "./WardrobePage";
 import "./styles.css";
 
@@ -14,16 +13,20 @@ export function App() {
     currentEmail().then(setEmail, () => setEmail(null));
   }, []);
 
-  // undefined: still loading. null: quest 0 is not done.
-  const [doll, setDoll] = useState<DollModel | null>();
+  // undefined: still loading.
+  const [doll, setDoll] = useState<DollState>();
   const [dollFailed, setDollFailed] = useState(false);
+  const [changingDoll, setChangingDoll] = useState(false);
 
   useEffect(() => {
     if (!email) return;
     setDollFailed(false);
-    currentDoll().then(setDoll, () => setDollFailed(true));
+    dollState().then(setDoll, () => setDollFailed(true));
     // Forgets the doll on logout, so the next user never sees it.
-    return () => setDoll(undefined);
+    return () => {
+      setDoll(undefined);
+      setChangingDoll(false);
+    };
   }, [email]);
 
   if (email === undefined) {
@@ -38,8 +41,23 @@ export function App() {
   if (doll === undefined) {
     return <h1 className="loading">Wardrobe Quest</h1>;
   }
-  if (doll === null) {
-    return <DollPickerPage onChosen={setDoll} />;
+  if (doll.model === null || changingDoll) {
+    return (
+      <DollPickerPage
+        state={doll}
+        onChosen={() => {
+          setChangingDoll(false);
+          dollState().then(setDoll, () => setDollFailed(true));
+        }}
+      />
+    );
   }
-  return <WardrobePage email={email} doll={doll} onLogout={() => setEmail(null)} />;
+  return (
+    <WardrobePage
+      email={email}
+      doll={doll.model}
+      onChangeDoll={() => setChangingDoll(true)}
+      onLogout={() => setEmail(null)}
+    />
+  );
 }

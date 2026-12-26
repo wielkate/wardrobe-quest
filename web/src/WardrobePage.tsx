@@ -14,9 +14,9 @@ function message(error: unknown): string {
   return "Something went wrong. Try again.";
 }
 
-type Props = { email: string; doll: DollModel; onLogout: () => void };
+type Props = { email: string; doll: DollModel; onChangeDoll: () => void; onLogout: () => void };
 
-export function WardrobePage({ email, doll, onLogout }: Props) {
+export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -84,7 +84,8 @@ export function WardrobePage({ email, doll, onLogout }: Props) {
       <header>
         <h1>Wardrobe Quest</h1>
         <div>
-          {email} <button onClick={() => logOut().then(onLogout, (failure) => setError(message(failure)))}>Log out</button>
+          {email} <button disabled={uploading} onClick={onChangeDoll}>Change doll</button>{" "}
+          <button onClick={() => logOut().then(onLogout, (failure) => setError(message(failure)))}>Log out</button>
         </div>
       </header>
       <section className="panel">

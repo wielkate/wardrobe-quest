@@ -56,9 +56,21 @@ export async function logOut() {
   await change("/api/auth/logout", "POST");
 }
 
-/** null until the user has finished quest 0. */
-export async function currentDoll(): Promise<DollModel | null> {
-  return (await (await request("/api/doll")).json()).model;
+/** model is null until the user has finished quest 0. */
+export type DollState = { model: DollModel | null; photoDoll: boolean; photoAvailable: boolean };
+
+export async function dollState(): Promise<DollState> {
+  return (await request("/api/doll")).json();
+}
+
+/** Sends the three consents with the photo; the backend refuses without them. */
+export async function drawPhotoDoll(file: File) {
+  const form = new FormData();
+  form.append("adult", "true");
+  form.append("ownPhoto", "true");
+  form.append("consent", "true");
+  form.append("file", file);
+  await change("/api/doll/photo", "POST", form);
 }
 
 export async function chooseDoll(model: DollModel) {
