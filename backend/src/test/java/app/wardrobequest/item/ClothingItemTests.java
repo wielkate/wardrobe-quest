@@ -31,7 +31,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
-@SpringBootTest
+// No key, so a developer's own OPENROUTER_API_KEY is never used by tests.
+@SpringBootTest(properties = "app.openrouter.api-key=")
 @AutoConfigureMockMvc
 @Import({TestDatabaseConfiguration.class, TestStorageConfiguration.class})
 final class ClothingItemTests {

@@ -4,6 +4,7 @@ import app.wardrobequest.generation.ClothingCategory;
 import app.wardrobequest.generation.ClothingGenerator;
 import app.wardrobequest.storage.FileStorage;
 import app.wardrobequest.storage.ImageType;
+import app.wardrobequest.tagging.ItemTagger;
 import app.wardrobequest.user.DollModel;
 import java.util.List;
 import java.util.UUID;
@@ -18,11 +19,14 @@ final class ClothingItemService {
     private final FileStorage files;
     private final ClothingGenerator generator;
 
+    private final ItemTagger tagger;
+
     ClothingItemService(final ClothingItemRepository items, final FileStorage files,
-            final ClothingGenerator generator) {
+            final ClothingGenerator generator, final ItemTagger tagger) {
         this.items = items;
         this.files = files;
         this.generator = generator;
+        this.tagger = tagger;
     }
 
     /** Stores only the generated layer. The photo itself is never saved. */
@@ -32,7 +36,9 @@ final class ClothingItemService {
         final var layer = generator.generate(doll, category, photo, type.extension());
         final var fileKey = UUID.randomUUID().toString();
         files.put(fileKey, layer);
-        return items.insert(ownerId, fileKey, ImageType.PNG.contentType(), category);
+        final var id = items.insert(ownerId, fileKey, ImageType.PNG.contentType(), category);
+        tagger.tag(id, category, layer);
+        return id;
     }
 
     List<ClothingItem> list(final UUID ownerId) {
