@@ -2,6 +2,7 @@ import { type ChangeEvent, useEffect, useState } from "react";
 import { ApiError, deleteItem, type Item, listItems, logOut, uploadItem } from "./api";
 import { CATEGORIES, type Category, layers, takeOff, toggle, type Worn } from "./clothing";
 import { Doll } from "./Doll";
+import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
 import { createUploadQueue, type Upload } from "./uploadQueue";
 
@@ -13,7 +14,9 @@ function message(error: unknown): string {
   return "Something went wrong. Try again.";
 }
 
-export function WardrobePage({ email, onLogout }: { email: string; onLogout: () => void }) {
+type Props = { email: string; doll: DollModel; onLogout: () => void };
+
+export function WardrobePage({ email, doll, onLogout }: Props) {
   const [items, setItems] = useState<Item[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -89,7 +92,7 @@ export function WardrobePage({ email, onLogout }: { email: string; onLogout: () 
         <p>Outfit suggestions are coming in a later update. Start by adding photos of your clothes.</p>
       </section>
       <div className="stage">
-        <Doll layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
+        <Doll base={dollImage(doll)} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
       </div>
       <section className="panel">
         <h2>Your wardrobe</h2>

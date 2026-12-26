@@ -1,4 +1,5 @@
 import type { Category } from "./clothing";
+import type { DollModel } from "./dolls";
 
 export type Item = { id: string; category: Category };
 
@@ -26,7 +27,7 @@ async function request(path: string, init: RequestInit = {}): Promise<Response> 
   return response;
 }
 
-async function change(path: string, method: "POST" | "DELETE", body?: BodyInit, type?: string) {
+async function change(path: string, method: "POST" | "PUT" | "DELETE", body?: BodyInit, type?: string) {
   if (!csrfToken(document.cookie)) {
     // Any response sets the token cookie, including a 401.
     await fetch("/api/auth/me");
@@ -53,6 +54,15 @@ export async function logIn(email: string, password: string) {
 
 export async function logOut() {
   await change("/api/auth/logout", "POST");
+}
+
+/** null until the user has finished quest 0. */
+export async function currentDoll(): Promise<DollModel | null> {
+  return (await (await request("/api/doll")).json()).model;
+}
+
+export async function chooseDoll(model: DollModel) {
+  await change("/api/doll", "PUT", JSON.stringify({ model }), "application/json");
 }
 
 export async function listItems(): Promise<Item[]> {

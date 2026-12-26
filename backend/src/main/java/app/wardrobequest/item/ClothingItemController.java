@@ -39,7 +39,7 @@ final class ClothingItemController {
     ItemResponse add(final Principal principal, @RequestParam final ClothingCategory category,
             @RequestParam final MultipartFile file) throws IOException {
         final var owner = owner(principal);
-        // Until quest 0 has a screen, a user without a choice gets the original doll.
+        // A client that skipped quest 0 gets the original doll.
         final var doll = Objects.requireNonNullElse(owner.doll(), DollModel.BLONDE_WAVES);
         return new ItemResponse(items.add(owner.id(), doll, category, file.getBytes()), category);
     }

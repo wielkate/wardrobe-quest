@@ -34,6 +34,10 @@ On macOS, `dev.sh` starts Colima if it is not running.
 
 `docker compose down` stops the services and keeps the data. On macOS, `colima stop` also shuts down Colima.
 
+## Quest 0
+
+After registering, choose one of five dolls. New clothes are drawn on that doll.
+
 ## Wardrobe
 
 Pick a category to see its items. New photos are added to the selected category. You can select several: they are
