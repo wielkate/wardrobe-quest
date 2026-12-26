@@ -36,7 +36,7 @@ public final class ClothingGenerator {
             folders.writeInput(job.dollFile(), reference.png());
             folders.writeInput(job.photoFile(), photo);
             comfy.submit(jobId, workflow.build(job));
-            final var layer = canvas.toLayer(folders.readOutput(comfy.await(jobId)));
+            final var layer = canvas.toLayer(folders.readOutput(comfy.await(jobId)), category);
             finished = true;
             return layer;
         } finally {

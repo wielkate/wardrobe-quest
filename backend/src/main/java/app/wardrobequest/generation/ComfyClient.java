@@ -41,7 +41,7 @@ final class ComfyClient {
     void submit(final String jobId, final ObjectNode workflow) {
         final var body = json.createObjectNode().put("prompt_id", jobId);
         body.set("prompt", workflow);
-        final var response = send(post("/prompt", body));
+        final var response = send(post("/api/prompt", body));
         if (response.statusCode() != 200) {
             LOG.error("ComfyUI rejected the workflow with status {}", response.statusCode());
             throw new GenerationException(GenerationException.Reason.FAILED);
@@ -66,8 +66,8 @@ final class ComfyClient {
         try {
             final var delete = json.createObjectNode();
             delete.putArray("delete").add(jobId);
-            send(post("/queue", delete));
-            send(post("/interrupt", json.createObjectNode().put("prompt_id", jobId)));
+            send(post("/api/queue", delete));
+            send(post("/api/interrupt", json.createObjectNode().put("prompt_id", jobId)));
             for (var check = 0; check < STOP_CHECKS && isQueued(jobId); check++) {
                 pause(pollInterval);
             }
@@ -80,14 +80,14 @@ final class ComfyClient {
         try {
             final var delete = json.createObjectNode();
             delete.putArray("delete").add(jobId);
-            send(post("/history", delete));
+            send(post("/api/history", delete));
         } catch (final RuntimeException exception) {
             LOG.warn("Could not remove a ComfyUI history entry: {}", exception.getClass().getSimpleName());
         }
     }
 
     private Optional<String> result(final String jobId) {
-        final var entry = read(send(get("/history/" + jobId))).path(jobId);
+        final var entry = read(send(get("/api/history/" + jobId))).path(jobId);
         if (entry.isMissingNode()) {
             return Optional.empty();
         }
@@ -99,7 +99,7 @@ final class ComfyClient {
     }
 
     private boolean isQueued(final String jobId) {
-        return send(get("/queue")).body().contains(jobId);
+        return send(get("/api/queue")).body().contains(jobId);
     }
 
     private JsonNode read(final HttpResponse<String> response) {

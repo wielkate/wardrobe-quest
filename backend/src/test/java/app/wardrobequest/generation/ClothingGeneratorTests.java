@@ -52,7 +52,7 @@ final class ClothingGeneratorTests {
         assertEquals(0, layer.getRGB(0, 0) >>> 24);
         assertEquals(255, layer.getRGB(300, 500) >>> 24);
         assertEquals(2, comfy.inputsSeen.size());
-        assertTrue(comfy.requests.contains("POST /history"));
+        assertTrue(comfy.requests.contains("POST /api/history"));
         assertNoFiles();
     }
 
@@ -88,7 +88,7 @@ final class ClothingGeneratorTests {
         comfy.mode = FakeComfy.Mode.HANG;
 
         assertFails(TIMEOUT, comfy.url());
-        assertTrue(comfy.requests.contains("POST /interrupt"));
+        assertTrue(comfy.requests.contains("POST /api/interrupt"));
     }
 
     @Test

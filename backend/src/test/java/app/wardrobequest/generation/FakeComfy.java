@@ -57,12 +57,12 @@ public final class FakeComfy implements AutoCloseable {
         requests.add(exchange.getRequestMethod() + " " + path);
         var status = 200;
         var response = "{}";
-        if (path.equals("/prompt")) {
+        if (path.equals("/api/prompt")) {
             status = mode == Mode.REJECT ? 400 : 200;
             run(json.readTree(body));
-        } else if (path.startsWith("/history/")) {
+        } else if (path.startsWith("/api/history/")) {
             response = history();
-        } else if (path.equals("/queue") && exchange.getRequestMethod().equals("GET")) {
+        } else if (path.equals("/api/queue") && exchange.getRequestMethod().equals("GET")) {
             response = "{\"queue_running\":[],\"queue_pending\":[]}";
         }
         final var bytes = response.getBytes(StandardCharsets.UTF_8);
