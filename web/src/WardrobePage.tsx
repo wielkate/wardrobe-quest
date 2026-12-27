@@ -4,6 +4,7 @@ import { CATEGORIES, type Category, layers, takeOff, toggle, type Worn } from ".
 import { Doll } from "./Doll";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
+import { StylistPanel } from "./StylistPanel";
 import { TagDialog } from "./TagDialog";
 import { createUploadQueue, type Upload } from "./uploadQueue";
 
@@ -90,10 +91,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
           <button onClick={() => logOut().then(onLogout, (failure) => setError(message(failure)))}>Log out</button>
         </div>
       </header>
-      <section className="panel">
-        <h2>Stylist suggests</h2>
-        <p>Outfit suggestions are coming in a later update. Start by adding photos of your clothes.</p>
-      </section>
+      <StylistPanel />
       <div className="stage">
         <Doll base={dollImage(doll)} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
       </div>

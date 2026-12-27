@@ -80,9 +80,9 @@ Each call's tokens and cost are logged.
 ## Weather
 
 `PUT /api/location` with `{"city": "Warsaw"}` saves the best match for that name, and `GET /api/weather` gives today's
-season, temperature band, rain and snow there. The web app does not use these yet.
+season, temperature band, rain and snow there. Type your city in the **Stylist suggests** panel.
 
-Forecasts come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0, so a page that shows them must credit it.
+Forecasts come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0, so the panel credits it.
 Its free API is for non-commercial use only. The city name and its coordinates are sent to Open-Meteo.
 
 ## ComfyUI (item generation)
