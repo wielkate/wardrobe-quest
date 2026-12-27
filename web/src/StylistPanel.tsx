@@ -9,8 +9,17 @@ function message(error: unknown): string {
   return "Something went wrong. Try again.";
 }
 
-/** The user's city and today's weather there. Outfit suggestions will appear here too. */
-export function StylistPanel() {
+type Props = {
+  messages: string[];
+  busy: boolean;
+  /** An outfit is on the doll, waiting for an answer. */
+  open: boolean;
+  onSuggest: () => void;
+  onCityChange: () => void;
+};
+
+/** The chat with the stylist, under the user's city and today's weather there. */
+export function StylistPanel({ messages, busy, open, onSuggest, onCityChange }: Props) {
   // undefined while loading, null when no city is saved.
   const [place, setPlace] = useState<Place | null>();
   const [weather, setWeather] = useState<Conditions>();
@@ -42,6 +51,7 @@ export function StylistPanel() {
     try {
       setPlace(await savePlace(city));
       setChanging(false);
+      onCityChange();
     } catch (failure) {
       setError(message(failure));
     } finally {
@@ -51,7 +61,7 @@ export function StylistPanel() {
 
   return (
     <section className="panel">
-      <h2>Stylist suggests</h2>
+      <h2>Stylist</h2>
       {error && <p role="alert">{error}</p>}
       {place === null && <CityForm saving={saving} onSave={save} />}
       {place && changing && <CityForm saving={saving} onSave={save} onCancel={() => setChanging(false)} />}
@@ -61,6 +71,17 @@ export function StylistPanel() {
           {weather && ` · ${describeWeather(weather)}`} <button onClick={() => setChanging(true)}>Change</button>
         </p>
       )}
+      <ul className="chat" aria-live="polite">
+        {messages.map((text, index) => (
+          <li key={index}>{text}</li>
+        ))}
+        {busy && <li>Thinking…</li>}
+      </ul>
+      {place && !changing && !open && (
+        <button className="primary" disabled={busy} onClick={onSuggest}>
+          Suggest an outfit
+        </button>
+      )}
       {weather && (
         <p className="credit">
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">
@@ -69,7 +90,6 @@ export function StylistPanel() {
           (CC BY 4.0)
         </p>
       )}
-      <p>Outfit suggestions are coming in a later update.</p>
     </section>
   );
 }

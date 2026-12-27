@@ -1,5 +1,6 @@
 import type { Category } from "./clothing";
 import type { DollModel } from "./dolls";
+import type { Suggestions } from "./suggestion";
 import { EMPTY_TAGS, type Tags } from "./tags";
 import type { Conditions, Place } from "./weather";
 
@@ -117,4 +118,12 @@ export async function savePlace(city: string): Promise<Place> {
 
 export async function getWeather(): Promise<Conditions> {
   return (await request("/api/weather")).json();
+}
+
+export async function suggestOutfits(): Promise<Suggestions> {
+  return (await change("/api/outfits/suggestions", "POST")).json();
+}
+
+export async function saveOutfit(itemIds: string[]) {
+  await change("/api/outfits", "POST", JSON.stringify({ itemIds }), "application/json");
 }

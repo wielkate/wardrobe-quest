@@ -1,0 +1,54 @@
+import type { Item } from "./api";
+import { CATEGORIES, type Category, layers, type Worn } from "./clothing";
+import { Doll } from "./Doll";
+import { arrowCategories, canFlip, flip, isComplete } from "./suggestion";
+
+type Props = {
+  base: string;
+  worn: Worn;
+  options: Item[];
+  /** An outfit is waiting for an answer. */
+  open: boolean;
+  busy: boolean;
+  onWear: (worn: Worn) => void;
+  onApprove: () => void;
+  onReject: () => void;
+};
+
+function label(category: Category): string {
+  return CATEGORIES.find(({ id }) => id === category)!.label.toLowerCase();
+}
+
+/** The doll. While a suggestion is open, it has arrows to swap items and buttons to answer. */
+export function DollStage({ base, worn, options, open, busy, onWear, onApprove, onReject }: Props) {
+  return (
+    <div className="middle">
+      <div className="stage">
+        <Doll base={base} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
+        {open &&
+          arrowCategories(worn)
+            .filter((category) => canFlip(worn, options, category))
+            .map((category) => (
+              <div key={category} className={`arrows ${category.toLowerCase()}`}>
+                <button aria-label={`Previous ${label(category)}`} onClick={() => onWear(flip(worn, options, category, -1))}>
+                  ‹
+                </button>
+                <button aria-label={`Next ${label(category)}`} onClick={() => onWear(flip(worn, options, category, 1))}>
+                  ›
+                </button>
+              </div>
+            ))}
+      </div>
+      {open && (
+        <div className="answer">
+          <button className="reject" disabled={busy} onClick={onReject}>
+            ✕ Reject
+          </button>
+          <button className="approve" disabled={busy || !isComplete(worn)} onClick={onApprove}>
+            ♥ Approve
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
