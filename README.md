@@ -72,7 +72,10 @@ Each call's tokens and cost are logged.
 | Variable | Default |
 | --- | --- |
 | `TAGGING_VISION_MODEL` | `google/gemini-3.5-flash-lite` |
-| `TAGGING_EMBEDDING_MODEL` | `openai/text-embedding-3-small` (must return 1536 numbers) |
+| `TAGGING_EMBEDDING_MODEL` | `google/gemini-embedding-2` (must return 1536 numbers) |
+
+`google/gemini-embedding-001` also works. Vectors from different models cannot be compared, so
+`embedding_model` records which one made each.
 
 ## ComfyUI (item generation)
 
