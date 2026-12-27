@@ -59,6 +59,24 @@ drawn one at a time, and waiting photos stay in the browser, so keep the page op
 the doll or take it off. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
 A dress replaces the top and bottom.
 
+## Tags
+
+With an `OPENROUTER_API_KEY`, each new item is tagged: type, colors, material, pattern, seasons, weather,
+style, formality and a description. The tags are columns of `clothing_item`, and the description's embedding
+is stored with pgvector. Only the generated drawing and its description are sent, never the photo.
+Press **Edit tags** on an item to correct them (`GET` and `PUT /api/items/{id}/tags`);
+a changed description is embedded again.
+If tagging fails, the item is kept without tags. Items added earlier or without a key stay untagged.
+Each call's tokens and cost are logged.
+
+| Variable | Default |
+| --- | --- |
+| `TAGGING_VISION_MODEL` | `google/gemini-3.5-flash-lite` |
+| `TAGGING_EMBEDDING_MODEL` | `google/gemini-embedding-2` (must return 1536 numbers) |
+
+`google/gemini-embedding-001` also works. Vectors from different models cannot be compared, so
+`embedding_model` records which one made each.
+
 ## ComfyUI (item generation)
 
 Items are drawn fitted to the doll by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.

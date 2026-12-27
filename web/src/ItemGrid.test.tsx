@@ -12,10 +12,11 @@ const ignore = () => {};
 
 test("shows only the items of the selected category", () => {
   const markup = renderToStaticMarkup(
-    <ItemGrid items={items} category="TOP" worn={{}} uploads={[]} disabled={false} onWear={ignore} onDelete={ignore} onCancel={ignore} />,
+    <ItemGrid items={items} category="TOP" worn={{}} uploads={[]} disabled={false} onWear={ignore} onDelete={ignore} onEdit={ignore} onCancel={ignore} />,
   );
 
   expect(markup).toContain("top-1");
+  expect(markup).toContain("Edit tags");
   expect(markup).not.toContain("shoes-1");
 });
 
@@ -26,7 +27,7 @@ test("shows a card for each queued photo of the selected category", () => {
   ];
   const render = (category: "TOP" | "SHOES") =>
     renderToStaticMarkup(
-      <ItemGrid items={items} category={category} worn={{}} uploads={uploads} disabled={false} onWear={ignore} onDelete={ignore} onCancel={ignore} />,
+      <ItemGrid items={items} category={category} worn={{}} uploads={uploads} disabled={false} onWear={ignore} onDelete={ignore} onEdit={ignore} onCancel={ignore} />,
     );
 
   expect(render("TOP")).toContain("Drawing…");

@@ -1,5 +1,6 @@
 package app.wardrobequest.doll;
 
+import app.wardrobequest.openrouter.OpenRouterProperties;
 import app.wardrobequest.storage.ImageType;
 import java.io.IOException;
 import java.net.URI;
@@ -15,7 +16,10 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 
-/** Asks Google's image model, through OpenRouter, to draw a doll that looks like the person in a photo. */
+/**
+ * Asks Google's image model, through OpenRouter, to draw a doll that looks like the person in a photo.
+ * The model is deliberately not configurable: it must be one whose safety filter cannot be turned off.
+ */
 @Component
 @EnableConfigurationProperties(OpenRouterProperties.class)
 final class OpenRouterClient {

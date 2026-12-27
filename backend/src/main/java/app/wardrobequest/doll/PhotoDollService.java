@@ -1,5 +1,6 @@
 package app.wardrobequest.doll;
 
+import app.wardrobequest.openrouter.OpenRouterProperties;
 import app.wardrobequest.generation.BackgroundRemover;
 import app.wardrobequest.generation.GenerationException;
 import app.wardrobequest.storage.FileStorage;

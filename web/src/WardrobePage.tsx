@@ -4,6 +4,7 @@ import { CATEGORIES, type Category, layers, takeOff, toggle, type Worn } from ".
 import { Doll } from "./Doll";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
+import { TagDialog } from "./TagDialog";
 import { createUploadQueue, type Upload } from "./uploadQueue";
 
 function message(error: unknown): string {
@@ -35,6 +36,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
     }),
   );
   const [worn, setWorn] = useState<Worn>({});
+  const [editing, setEditing] = useState<string>();
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -125,9 +127,11 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
           disabled={busy}
           onWear={(item) => setWorn((current) => toggle(current, item.category, item.id))}
           onDelete={(item) => remove(item.id)}
+          onEdit={(item) => setEditing(item.id)}
           onCancel={(queued) => queue.cancel(queued.key)}
         />
       </section>
+      {editing && <TagDialog itemId={editing} onClose={() => setEditing(undefined)} />}
     </main>
   );
 }
