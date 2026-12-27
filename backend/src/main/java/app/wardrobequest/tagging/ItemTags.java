@@ -25,14 +25,6 @@ record ItemTags(@Size(max = 60) String type, @Size(max = 15) List<Color> colors,
         BLACK, WHITE, GREY, BEIGE, BROWN, RED, ORANGE, YELLOW, GREEN, BLUE, NAVY, PURPLE, PINK, GOLD, SILVER
     }
 
-    enum Season {
-        SPRING, SUMMER, AUTUMN, WINTER
-    }
-
-    enum Weather {
-        HOT, WARM, MILD, COLD, RAIN, SNOW
-    }
-
     enum Formality {
         LOUNGE, CASUAL, SMART_CASUAL, BUSINESS, FORMAL
     }

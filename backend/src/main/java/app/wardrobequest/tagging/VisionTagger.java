@@ -57,8 +57,8 @@ final class VisionTagger {
         fields.set("colors", list(choice(ItemTags.Color.values())));
         fields.set("material", text());
         fields.set("pattern", text());
-        fields.set("seasons", list(choice(ItemTags.Season.values())));
-        fields.set("weather", list(choice(ItemTags.Weather.values())));
+        fields.set("seasons", list(choice(Season.values())));
+        fields.set("weather", list(choice(Weather.values())));
         fields.set("style", text());
         fields.set("formality", choice(ItemTags.Formality.values()));
         fields.set("description", text());

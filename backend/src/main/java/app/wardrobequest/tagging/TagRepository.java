@@ -104,7 +104,7 @@ class TagRepository {
     private static ItemTags tags(final ResultSet row) throws SQLException {
         return new ItemTags(row.getString("type"), values(row, "colors", ItemTags.Color::valueOf),
                 row.getString("material"), row.getString("pattern"),
-                values(row, "seasons", ItemTags.Season::valueOf), values(row, "weather", ItemTags.Weather::valueOf),
+                values(row, "seasons", Season::valueOf), values(row, "weather", Weather::valueOf),
                 row.getString("style"), ItemTags.Formality.valueOf(row.getString("formality")),
                 row.getString("description"));
     }
