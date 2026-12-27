@@ -1,11 +1,13 @@
 package app.wardrobequest.tagging;
 
+import jakarta.validation.constraints.Size;
 import java.util.List;
 import java.util.Objects;
 
-/** What the vision model says about one item. The first color is the main one. */
-record ItemTags(String type, List<Color> colors, String material, String pattern, List<Season> seasons,
-        List<Weather> weather, String style, Formality formality, String description) {
+/** What is known about one item, from the vision model or the user. The first color is the main one. */
+record ItemTags(@Size(max = 60) String type, @Size(max = 15) List<Color> colors, @Size(max = 60) String material,
+        @Size(max = 60) String pattern, @Size(max = 4) List<Season> seasons, @Size(max = 6) List<Weather> weather,
+        @Size(max = 60) String style, Formality formality, @Size(max = 500) String description) {
 
     ItemTags {
         Objects.requireNonNull(type);

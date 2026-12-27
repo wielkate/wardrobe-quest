@@ -64,6 +64,8 @@ A dress replaces the top and bottom.
 With an `OPENROUTER_API_KEY`, each new item is tagged: type, colors, material, pattern, seasons, weather,
 style, formality and a description. The tags are columns of `clothing_item`, and the description's embedding
 is stored with pgvector. Only the generated drawing and its description are sent, never the photo.
+Read an item's tags with `GET /api/items/{id}/tags` and change them with `PUT` on the same path;
+a changed description is embedded again.
 If tagging fails, the item is kept without tags. Items added earlier or without a key stay untagged.
 Each call's tokens and cost are logged.
 

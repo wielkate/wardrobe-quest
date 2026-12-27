@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.wardrobequest.TestDatabaseConfiguration;
@@ -27,11 +30,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -132,6 +137,45 @@ final class ItemTaggingTests {
         assertNull(row.get("dimensions"));
     }
 
+    @Test
+    void ownerCanCorrectTags() throws Exception {
+        users.insert("edit@example.com", "unused");
+        final var id = uploadedRow("edit@example.com").get("id");
+
+        change("edit@example.com", id, TAGS.replace("cotton", "linen")).andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/items/{id}/tags", id).with(user("edit@example.com")))
+                .andExpect(jsonPath("$.material").value("linen"))
+                .andExpect(jsonPath("$.colors[0]").value("NAVY"));
+    }
+
+    @Test
+    void anotherUserCannotSeeOrChangeTags() throws Exception {
+        users.insert("mine@example.com", "unused");
+        users.insert("theirs@example.com", "unused");
+        final var id = uploadedRow("mine@example.com").get("id");
+
+        mvc.perform(get("/api/items/{id}/tags", id).with(user("theirs@example.com")))
+                .andExpect(status().isNotFound());
+        change("theirs@example.com", id, TAGS).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsAnUnknownColor() throws Exception {
+        users.insert("color@example.com", "unused");
+        final var id = uploadedRow("color@example.com").get("id");
+
+        change("color@example.com", id, TAGS.replace("NAVY", "PLAID")).andExpect(status().isBadRequest());
+    }
+
+    private ResultActions change(final String email, final Object id, final String tags) throws Exception {
+        return mvc.perform(put("/api/items/{id}/tags", id)
+                .with(user(email))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(tags));
+    }
+
     private Map<String, Object> uploadedRow(final String email) throws Exception {
         final var file = new MockMultipartFile("file", "photo.png", "image/png", PNG);
         final var body = mvc.perform(multipart("/api/items").file(file).param("category", "TOP")
@@ -141,7 +185,7 @@ final class ItemTaggingTests {
                 .getResponse()
                 .getContentAsString();
         return jdbc.sql("""
-                        SELECT type, array_to_string(colors, ',') AS colors, material, pattern,
+                        SELECT id, type, array_to_string(colors, ',') AS colors, material, pattern,
                             array_to_string(seasons, ',') AS seasons, array_to_string(weather, ',') AS weather,
                             style, formality, description, vector_dims(embedding) AS dimensions
                         FROM clothing_item WHERE id = ?
