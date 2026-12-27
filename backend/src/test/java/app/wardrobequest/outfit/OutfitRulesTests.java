@@ -1,5 +1,6 @@
 package app.wardrobequest.outfit;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static app.wardrobequest.generation.ClothingCategory.ACCESSORY;
 import static app.wardrobequest.generation.ClothingCategory.BOTTOM;
 import static app.wardrobequest.generation.ClothingCategory.DRESS;
@@ -13,6 +14,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class OutfitRulesTests {
+
+    @Test
+    void namesWhatIsMissing() {
+        assertEquals(List.of(BOTTOM, SHOES),
+                OutfitRules.missing(List.of(TOP)));
+        assertEquals(List.of(), OutfitRules.missing(List.of(DRESS, SHOES)));
+    }
 
     @Test
     void acceptsATopWithABottomAndShoes() {

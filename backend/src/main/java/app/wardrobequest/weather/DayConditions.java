@@ -5,7 +5,7 @@ import app.wardrobequest.tagging.Weather;
 import java.time.LocalDate;
 
 /** What a day is like, in the same words as the item tags. */
-record DayConditions(Season season, Weather temperature, boolean rain, boolean snow) {
+public record DayConditions(Season season, Weather temperature, boolean rain, boolean snow) {
 
     private static final double HOT_FROM = 27;
     private static final double WARM_FROM = 19;

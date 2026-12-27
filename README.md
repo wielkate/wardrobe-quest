@@ -85,6 +85,17 @@ season, temperature band, rain and snow there. Type your city in the **Stylist s
 Forecasts come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0, so the panel credits it.
 Its free API is for non-commercial use only. The city name and its coordinates are sent to Open-Meteo.
 
+## Outfit suggestions
+
+`POST /api/outfits/suggestions` returns up to three outfits for today's weather, each with a reason. It needs a
+saved city and `OPENROUTER_API_KEY`. Java first drops the items that do not suit the temperature, or the season
+when an item has no temperature tags. The model then combines and ranks the rest, and any outfit that uses an
+unknown item or is not complete is thrown away. When there is nothing to wear in a required category, the answer
+names it under `missing` and no model is called.
+
+Each candidate's id, category and tags and the day's weather are sent to OpenRouter. `OUTFIT_MODEL` changes the
+model (default `google/gemini-3.5-flash-lite`). The suggestions are not in the web app yet.
+
 ## ComfyUI (item generation)
 
 Items are drawn fitted to the doll by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
