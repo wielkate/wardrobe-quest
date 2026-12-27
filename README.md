@@ -77,6 +77,14 @@ Each call's tokens and cost are logged.
 `google/gemini-embedding-001` also works. Vectors from different models cannot be compared, so
 `embedding_model` records which one made each.
 
+## Weather
+
+`PUT /api/location` with `{"city": "Warsaw"}` saves the best match for that name, and `GET /api/weather` gives today's
+season, temperature band, rain and snow there. The web app does not use these yet.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0, so a page that shows them must credit it.
+Its free API is for non-commercial use only. The city name and its coordinates are sent to Open-Meteo.
+
 ## ComfyUI (item generation)
 
 Items are drawn fitted to the doll by a local [ComfyUI](https://github.com/comfyanonymous/ComfyUI) server with FLUX.2 klein 4B.
