@@ -1,5 +1,6 @@
 package app.wardrobequest.tagging;
 
+import app.wardrobequest.openrouter.OpenRouterApi;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -10,11 +11,11 @@ final class Embedder {
     /** The size of the embedding column. */
     static final int DIMENSIONS = 1536;
 
-    private final TaggingApi api;
+    private final OpenRouterApi api;
     private final JsonMapper json;
     private final TaggingProperties properties;
 
-    Embedder(final TaggingApi api, final JsonMapper json, final TaggingProperties properties) {
+    Embedder(final OpenRouterApi api, final JsonMapper json, final TaggingProperties properties) {
         this.api = api;
         this.json = json;
         this.properties = properties;

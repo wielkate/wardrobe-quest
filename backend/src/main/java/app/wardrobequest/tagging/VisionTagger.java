@@ -1,5 +1,6 @@
 package app.wardrobequest.tagging;
 
+import app.wardrobequest.openrouter.OpenRouterApi;
 import app.wardrobequest.generation.ClothingCategory;
 import java.util.Arrays;
 import java.util.Base64;
@@ -23,11 +24,11 @@ final class VisionTagger {
             style: one lowercase word, such as "classic" or "sporty".
             description: one or two sentences about the item and when to wear it.""";
 
-    private final TaggingApi api;
+    private final OpenRouterApi api;
     private final JsonMapper json;
     private final TaggingProperties properties;
 
-    VisionTagger(final TaggingApi api, final JsonMapper json, final TaggingProperties properties) {
+    VisionTagger(final OpenRouterApi api, final JsonMapper json, final TaggingProperties properties) {
         this.api = api;
         this.json = json;
         this.properties = properties;

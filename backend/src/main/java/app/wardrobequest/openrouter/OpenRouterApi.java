@@ -1,6 +1,5 @@
-package app.wardrobequest.tagging;
+package app.wardrobequest.openrouter;
 
-import app.wardrobequest.openrouter.OpenRouterProperties;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,21 +15,21 @@ import tools.jackson.databind.node.ObjectNode;
 
 /** Sends one JSON request to OpenRouter and logs what it cost. */
 @Component
-final class TaggingApi {
+public final class OpenRouterApi {
 
-    private static final Logger LOG = LoggerFactory.getLogger(TaggingApi.class);
+    private static final Logger LOG = LoggerFactory.getLogger(OpenRouterApi.class);
     private static final Duration TIMEOUT = Duration.ofSeconds(30);
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final JsonMapper json;
     private final OpenRouterProperties properties;
 
-    TaggingApi(final JsonMapper json, final OpenRouterProperties properties) {
+    OpenRouterApi(final JsonMapper json, final OpenRouterProperties properties) {
         this.json = json;
         this.properties = properties;
     }
 
-    JsonNode post(final String path, final ObjectNode body) {
+    public JsonNode post(final String path, final ObjectNode body) {
         final var base = properties.url().toString().replaceAll("/+$", "");
         final var request = HttpRequest.newBuilder(URI.create(base + path))
                 .timeout(TIMEOUT)
@@ -40,7 +39,7 @@ final class TaggingApi {
                 .build();
         final var response = send(request);
         if (response.statusCode() != 200) {
-            throw new TaggingException("OpenRouter answered " + path + " with status " + response.statusCode());
+            throw new OpenRouterException("OpenRouter answered " + path + " with status " + response.statusCode());
         }
         final var answer = json.readTree(response.body());
         final var usage = answer.path("usage");
@@ -53,10 +52,10 @@ final class TaggingApi {
         try {
             return http.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (final IOException exception) {
-            throw new TaggingException("OpenRouter cannot be reached", exception);
+            throw new OpenRouterException("OpenRouter cannot be reached", exception);
         } catch (final InterruptedException exception) {
             Thread.currentThread().interrupt();
-            throw new TaggingException("Interrupted while waiting for OpenRouter", exception);
+            throw new OpenRouterException("Interrupted while waiting for OpenRouter", exception);
         }
     }
 }

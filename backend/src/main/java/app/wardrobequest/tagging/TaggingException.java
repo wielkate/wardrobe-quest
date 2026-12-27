@@ -6,8 +6,4 @@ final class TaggingException extends RuntimeException {
     TaggingException(final String message) {
         super(message);
     }
-
-    TaggingException(final String message, final Throwable cause) {
-        super(message, cause);
-    }
 }
