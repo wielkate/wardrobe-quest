@@ -22,10 +22,11 @@ final class SuggestionService {
     Suggestions suggest(final UUID ownerId, final DayConditions day) {
         final var suitable = CandidateFilter.suitable(candidates.findAll(ownerId), day.season(), day.temperature());
         final var missing = OutfitRules.missing(suitable.stream().map(Candidate::category).toList());
+        final var options = suitable.stream().map(item -> new Outfit.Piece(item.id(), item.category())).toList();
         if (!missing.isEmpty()) {
-            return new Suggestions(day, List.of(), missing);
+            return new Suggestions(day, List.of(), missing, options);
         }
-        return new Suggestions(day, outfits(day, suitable), List.of());
+        return new Suggestions(day, outfits(day, suitable), List.of(), options);
     }
 
     /** Asks once more when nothing in the answer holds up. */

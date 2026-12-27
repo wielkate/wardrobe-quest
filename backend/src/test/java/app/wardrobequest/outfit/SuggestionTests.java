@@ -16,6 +16,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,6 +101,7 @@ final class SuggestionTests {
         suggest("suggest@example.com")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.outfits.length()").value(1))
+                .andExpect(jsonPath("$.options.length()").value(3))
                 .andExpect(jsonPath("$.outfits[0].reason").value("Warm."))
                 .andExpect(jsonPath("$.outfits[0].items[0].id").value(top.toString()));
     }
@@ -124,6 +126,29 @@ final class SuggestionTests {
 
         suggest("invented@example.com").andExpect(status().isBadGateway());
         assertEquals(2, calls);
+    }
+
+    @Test
+    void savesOnlyACompleteOutfitOfTheOwnersItems() throws Exception {
+        final var mine = register("approve@example.com");
+        final var dress = item(mine, "DRESS");
+        final var shoes = item(mine, "SHOES");
+        final var theirs = item(register("stranger@example.com"), "SHOES");
+
+        approve("approve@example.com", dress, shoes).andExpect(status().isCreated());
+        approve("approve@example.com", dress).andExpect(status().isUnprocessableContent());
+        approve("approve@example.com", dress, theirs).andExpect(status().isNotFound());
+        assertEquals(2, jdbc.sql("SELECT count(*) FROM outfit_item WHERE item_id IN (?, ?)")
+                .param(dress)
+                .param(shoes)
+                .query(Integer.class)
+                .single());
+    }
+
+    private ResultActions approve(final String email, final UUID... itemIds) throws Exception {
+        return mvc.perform(post("/api/outfits").with(user(email)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("itemIds", itemIds))));
     }
 
     private UUID register(final String email) throws Exception {
