@@ -1,5 +1,6 @@
 import type { Category } from "./clothing";
 import type { DollModel } from "./dolls";
+import { EMPTY_TAGS, type Tags } from "./tags";
 
 export type Item = { id: string; category: Category };
 
@@ -90,4 +91,14 @@ export async function uploadItem(category: Category, file: File) {
 
 export async function deleteItem(id: string) {
   await change(`/api/items/${id}`, "DELETE");
+}
+
+export async function getTags(id: string): Promise<Tags> {
+  const response = await request(`/api/items/${id}/tags`);
+  // 204: the item has no tags yet.
+  return response.status === 204 ? EMPTY_TAGS : response.json();
+}
+
+export async function saveTags(id: string, tags: Tags) {
+  await change(`/api/items/${id}/tags`, "PUT", JSON.stringify(tags), "application/json");
 }

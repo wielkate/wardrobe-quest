@@ -11,11 +11,12 @@ type Props = {
   disabled: boolean;
   onWear: (item: Item) => void;
   onDelete: (item: Item) => void;
+  onEdit: (item: Item) => void;
   onCancel: (upload: Upload) => void;
 };
 
 /** The items of the selected category only, after a card for each of its queued photos. */
-export function ItemGrid({ items, category, worn, uploads, disabled, onWear, onDelete, onCancel }: Props) {
+export function ItemGrid({ items, category, worn, uploads, disabled, onWear, onDelete, onEdit, onCancel }: Props) {
   const label = CATEGORIES.find(({ id }) => id === category)!.label;
   const shown = items.filter((item) => item.category === category);
   const queued = uploads.filter((upload) => upload.category === category);
@@ -46,6 +47,9 @@ export function ItemGrid({ items, category, worn, uploads, disabled, onWear, onD
               <button className="wear" aria-pressed={wearing} onClick={() => onWear(item)}>
                 <Thumbnail src={`/api/items/${item.id}/image`} alt={label} />
                 {wearing ? "Take off" : "Put on"}
+              </button>
+              <button className="edit" onClick={() => onEdit(item)}>
+                ✎ Edit tags
               </button>
               <button className="delete" aria-label="Delete" title="Delete" disabled={disabled} onClick={() => onDelete(item)}>
                 ×

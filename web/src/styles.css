@@ -27,6 +27,19 @@ button.primary { background: #ffcf5c; }
 .items .wear { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 18px; border-color: #f3ecfb; background: #f3ecfb; }
 .items .delete { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; padding: 0; line-height: 1; font-size: 20px; }
 .items .wear[aria-pressed="true"] { border-color: #6b4bb0; }
+.items .edit { padding: 2px 0; font-size: 13px; }
+.tag-dialog { width: min(540px, calc(100vw - 32px)); max-height: calc(100vh - 32px); color: inherit; }
+.tag-dialog::backdrop { background: rgb(46 33 64 / 0.5); }
+.tag-dialog form, .tag-form label { display: flex; flex-direction: column; gap: 4px; }
+.tag-dialog form { gap: 14px; }
+.tag-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 13px; font-weight: 700; }
+.tag-form .wide { grid-column: 1 / -1; }
+.tag-form input, .tag-form textarea { font: inherit; font-weight: 400; color: inherit; border: 3px solid #2e2140; border-radius: 14px; padding: 6px 10px; resize: vertical; }
+.tag-form fieldset { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.tag-form legend { padding: 0; margin-bottom: 4px; }
+.tag-form fieldset button { border: 2px solid #d9c8f2; border-radius: 14px; padding: 2px 9px; font-size: 12px; }
+.tag-form fieldset button[aria-pressed="true"] { border-color: #2e2140; background: #ffcf5c; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; }
 .categories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .categories button { min-height: 44px; padding: 0 4px; font-size: 13px; }
 .categories button[aria-pressed="true"] { background: #ffcf5c; }
