@@ -5,6 +5,7 @@
 - Keep commits small.
 - Work on one pull request only. Never open a second one; add new commits to the open one.
 - For UI work, propose options first and wait for a choice.
+- Always show UI as screens (images), not as text descriptions.
 - Build for desktop web first. The game is 2D.
 
 ## Java style
