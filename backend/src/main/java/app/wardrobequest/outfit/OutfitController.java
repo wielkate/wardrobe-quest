@@ -12,6 +12,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,7 +20,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Saves the outfit the user approved, which may differ from the one that was suggested. */
+/** Saves the outfit the user approved, which may differ from the one that was suggested, and lists them. */
 @RestController
 @RequestMapping("/api/outfits")
 final class OutfitController {
@@ -35,12 +36,17 @@ final class OutfitController {
         this.users = users;
     }
 
+    @GetMapping
+    List<SavedOutfit> list(final Principal principal) {
+        return outfits.findAll(users.findByEmail(principal.getName()).orElseThrow().id());
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    SavedOutfit save(final Principal principal, @Valid @RequestBody final Approval approval) {
+    CreatedOutfit save(final Principal principal, @Valid @RequestBody final Approval approval) {
         final var ownerId = users.findByEmail(principal.getName()).orElseThrow().id();
         requireComplete(approval.itemIds(), candidates.findAll(ownerId));
-        return new SavedOutfit(outfits.insert(ownerId, approval.itemIds()));
+        return new CreatedOutfit(outfits.insert(ownerId, approval.itemIds()));
     }
 
     private static void requireComplete(final List<UUID> itemIds, final List<Candidate> owned) {
@@ -58,6 +64,6 @@ final class OutfitController {
     record Approval(@NotEmpty @Size(max = 20) List<@NotNull UUID> itemIds) {
     }
 
-    record SavedOutfit(UUID id) {
+    record CreatedOutfit(UUID id) {
     }
 }

@@ -3,6 +3,7 @@ package app.wardrobequest.outfit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -143,6 +144,29 @@ final class SuggestionTests {
                 .param(shoes)
                 .query(Integer.class)
                 .single());
+    }
+
+    @Test
+    void listsOnlyTheOwnersOutfitsNewestFirst() throws Exception {
+        final var mine = register("list@example.com");
+        final var dress = item(mine, "DRESS");
+        final var shoes = item(mine, "SHOES");
+        final var boots = item(mine, "SHOES");
+        register("nosy@example.com");
+        approve("list@example.com", dress, shoes).andExpect(status().isCreated());
+        approve("list@example.com", dress, boots).andExpect(status().isCreated());
+
+        list("list@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].items[?(@.id == '%s')]".formatted(boots)).isNotEmpty())
+                .andExpect(jsonPath("$[1].items.length()").value(2))
+                .andExpect(jsonPath("$[0].createdAt").isString());
+        list("nosy@example.com").andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private ResultActions list(final String email) throws Exception {
+        return mvc.perform(get("/api/outfits").with(user(email)));
     }
 
     private ResultActions approve(final String email, final UUID... itemIds) throws Exception {
