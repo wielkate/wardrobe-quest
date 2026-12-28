@@ -10,7 +10,7 @@ function message(error: unknown): string {
 }
 
 /** Asks for outfits, puts them on the doll one at a time, and saves the approved one. */
-export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void) {
+export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSaved: (worn: Worn) => void) {
   const [messages, setMessages] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestions>();
   const [index, setIndex] = useState(0);
@@ -54,6 +54,7 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void) {
     approve: () =>
       run(async () => {
         await saveOutfit(Object.values(worn));
+        onSaved(worn);
         setSuggestions(undefined);
         say("Saved. Enjoy your outfit.");
       }),

@@ -42,3 +42,8 @@ export function takeOff(worn: Worn, id: string): Worn {
 export function layers(worn: Worn): string[] {
   return LAYER_ORDER.flatMap((category) => worn[category] ?? []);
 }
+
+/** The same for the same items, whatever the order. */
+export function outfitKey(ids: string[]): string {
+  return [...ids].sort().join(",");
+}

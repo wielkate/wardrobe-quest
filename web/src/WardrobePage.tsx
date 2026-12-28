@@ -1,6 +1,6 @@
 import { type ChangeEvent, useEffect, useState } from "react";
-import { ApiError, deleteItem, type Item, listItems, logOut, uploadItem } from "./api";
-import { CATEGORIES, type Category, takeOff, toggle, type Worn } from "./clothing";
+import { ApiError, deleteItem, type Item, listItems, logOut, saveOutfit, uploadItem } from "./api";
+import { CATEGORIES, type Category, outfitKey, takeOff, toggle, type Worn } from "./clothing";
 import { DollStage } from "./DollStage";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
@@ -39,7 +39,9 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   );
   const [worn, setWorn] = useState<Worn>({});
   const [editing, setEditing] = useState<string>();
-  const stylist = useSuggestions(worn, setWorn);
+  const [savedKey, setSavedKey] = useState("");
+  const markSaved = (outfit: Worn) => setSavedKey(outfitKey(Object.values(outfit)));
+  const stylist = useSuggestions(worn, setWorn, markSaved);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -77,6 +79,13 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
     queue.add(category, files);
   }
 
+  function save() {
+    run(async () => {
+      await saveOutfit(Object.values(worn));
+      markSaved(worn);
+    });
+  }
+
   function remove(id: string) {
     run(async () => {
       await deleteItem(id);
@@ -106,10 +115,12 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
         // A deleted item is no longer an option.
         options={stylist.options.filter((option) => items.some((item) => item.id === option.id))}
         open={stylist.open}
-        busy={stylist.busy}
+        busy={stylist.busy || busy}
+        saved={outfitKey(Object.values(worn)) === savedKey}
         onWear={setWorn}
         onApprove={stylist.approve}
         onReject={stylist.reject}
+        onSave={save}
       />
       <section className="panel">
         <h2>Your wardrobe</h2>
