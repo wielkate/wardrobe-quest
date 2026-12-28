@@ -165,6 +165,21 @@ final class SuggestionTests {
         list("nosy@example.com").andExpect(jsonPath("$.length()").value(0));
     }
 
+    @Test
+    void marksAnOutfitUnavailableOnceAnItemIsDeleted() throws Exception {
+        final var mine = register("gone@example.com");
+        final var dress = item(mine, "DRESS");
+        final var shoes = item(mine, "SHOES");
+        approve("gone@example.com", dress, shoes).andExpect(status().isCreated());
+        list("gone@example.com").andExpect(jsonPath("$[0].available").value(true));
+
+        jdbc.sql("DELETE FROM clothing_item WHERE id IN (?, ?)").param(dress).param(shoes).update();
+
+        list("gone@example.com")
+                .andExpect(jsonPath("$[0].available").value(false))
+                .andExpect(jsonPath("$[0].items.length()").value(0));
+    }
+
     private ResultActions list(final String email) throws Exception {
         return mvc.perform(get("/api/outfits").with(user(email)));
     }
