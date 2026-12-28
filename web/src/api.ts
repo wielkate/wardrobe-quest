@@ -1,6 +1,8 @@
 import type { Category } from "./clothing";
 import type { DollModel } from "./dolls";
+import type { Suggestions } from "./suggestion";
 import { EMPTY_TAGS, type Tags } from "./tags";
+import type { Conditions, Place } from "./weather";
 
 export type Item = { id: string; category: Category };
 
@@ -101,4 +103,27 @@ export async function getTags(id: string): Promise<Tags> {
 
 export async function saveTags(id: string, tags: Tags) {
   await change(`/api/items/${id}/tags`, "PUT", JSON.stringify(tags), "application/json");
+}
+
+/** null until the user has typed a city. */
+export async function getPlace(): Promise<Place | null> {
+  const response = await request("/api/location");
+  return response.status === 204 ? null : response.json();
+}
+
+export async function savePlace(city: string): Promise<Place> {
+  const response = await change("/api/location", "PUT", JSON.stringify({ city }), "application/json");
+  return response.json();
+}
+
+export async function getWeather(): Promise<Conditions> {
+  return (await request("/api/weather")).json();
+}
+
+export async function suggestOutfits(): Promise<Suggestions> {
+  return (await change("/api/outfits/suggestions", "POST")).json();
+}
+
+export async function saveOutfit(itemIds: string[]) {
+  await change("/api/outfits", "POST", JSON.stringify({ itemIds }), "application/json");
 }

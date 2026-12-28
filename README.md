@@ -10,7 +10,7 @@ TypeScript, React, PixiJS, Docker.
 
 ## Status
 
-Phase 1: foundation.
+Phase 3: outfits.
 
 ## Run locally
 
@@ -76,6 +76,29 @@ Each call's tokens and cost are logged.
 
 `google/gemini-embedding-001` also works. Vectors from different models cannot be compared, so
 `embedding_model` records which one made each.
+
+## Weather
+
+`PUT /api/location` with `{"city": "Warsaw"}` saves the best match for that name, and `GET /api/weather` gives today's
+season, temperature band, rain and snow there. Type your city in the **Stylist suggests** panel.
+
+Forecasts come from [Open-Meteo](https://open-meteo.com/) under CC BY 4.0, so the panel credits it.
+Its free API is for non-commercial use only. The city name and its coordinates are sent to Open-Meteo.
+
+## Outfit suggestions
+
+`POST /api/outfits/suggestions` returns up to three outfits for today's weather, each with a reason. It needs a
+saved city and `OPENROUTER_API_KEY`. Java first drops the items that do not suit the temperature, or the season
+when an item has no temperature tags. The model then combines and ranks the rest, and any outfit that uses an
+unknown item or is not complete is thrown away. When there is nothing to wear in a required category, the answer
+names it under `missing` and no model is called.
+
+Each candidate's id, category and tags and the day's weather are sent to OpenRouter. `OUTFIT_MODEL` changes the
+model (default `google/gemini-3.5-flash-lite`). 
+
+In the web app, press **Suggest an outfit** in the stylist panel. The doll puts it on, arrows beside her swap the
+top, bottom, dress or shoes among the items that suit today, and **Approve** saves what she is wearing
+(`POST /api/outfits`). **Reject** shows the next idea. Typing to the stylist is not built yet.
 
 ## ComfyUI (item generation)
 

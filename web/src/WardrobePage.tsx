@@ -1,11 +1,13 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 import { ApiError, deleteItem, type Item, listItems, logOut, uploadItem } from "./api";
-import { CATEGORIES, type Category, layers, takeOff, toggle, type Worn } from "./clothing";
-import { Doll } from "./Doll";
+import { CATEGORIES, type Category, takeOff, toggle, type Worn } from "./clothing";
+import { DollStage } from "./DollStage";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
+import { StylistPanel } from "./StylistPanel";
 import { TagDialog } from "./TagDialog";
 import { createUploadQueue, type Upload } from "./uploadQueue";
+import { useSuggestions } from "./useSuggestions";
 
 function message(error: unknown): string {
   const status = error instanceof ApiError ? error.status : 0;
@@ -37,6 +39,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   );
   const [worn, setWorn] = useState<Worn>({});
   const [editing, setEditing] = useState<string>();
+  const stylist = useSuggestions(worn, setWorn);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -90,13 +93,24 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
           <button onClick={() => logOut().then(onLogout, (failure) => setError(message(failure)))}>Log out</button>
         </div>
       </header>
-      <section className="panel">
-        <h2>Stylist suggests</h2>
-        <p>Outfit suggestions are coming in a later update. Start by adding photos of your clothes.</p>
-      </section>
-      <div className="stage">
-        <Doll base={dollImage(doll)} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
-      </div>
+      <StylistPanel
+        messages={stylist.messages}
+        busy={stylist.busy}
+        open={stylist.open}
+        onSuggest={stylist.suggest}
+        onCityChange={stylist.close}
+      />
+      <DollStage
+        base={dollImage(doll)}
+        worn={worn}
+        // A deleted item is no longer an option.
+        options={stylist.options.filter((option) => items.some((item) => item.id === option.id))}
+        open={stylist.open}
+        busy={stylist.busy}
+        onWear={setWorn}
+        onApprove={stylist.approve}
+        onReject={stylist.reject}
+      />
       <section className="panel">
         <h2>Your wardrobe</h2>
         {error && <p role="alert">{error}</p>}
