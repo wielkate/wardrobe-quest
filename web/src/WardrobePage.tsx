@@ -1,12 +1,14 @@
 import { type ChangeEvent, useEffect, useState } from "react";
-import { ApiError, deleteItem, type Item, listItems, logOut, saveOutfit, uploadItem } from "./api";
+import { ApiError, deleteItem, type Item, listItems, logOut, type SavedOutfit, saveOutfit, uploadItem } from "./api";
 import { CATEGORIES, type Category, outfitKey, takeOff, toggle, type Worn } from "./clothing";
 import { DollStage } from "./DollStage";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
+import { SavedOutfitsPage } from "./SavedOutfitsPage";
 import { StylistPanel } from "./StylistPanel";
 import { TagDialog } from "./TagDialog";
 import { createUploadQueue, type Upload } from "./uploadQueue";
+import { wear } from "./suggestion";
 import { useSuggestions } from "./useSuggestions";
 
 function message(error: unknown): string {
@@ -39,6 +41,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   );
   const [worn, setWorn] = useState<Worn>({});
   const [editing, setEditing] = useState<string>();
+  const [showSaved, setShowSaved] = useState(false);
   const [savedKey, setSavedKey] = useState("");
   const markSaved = (outfit: Worn) => setSavedKey(outfitKey(Object.values(outfit)));
   const stylist = useSuggestions(worn, setWorn, markSaved);
@@ -86,6 +89,20 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
     });
   }
 
+  function wearSaved(outfit: SavedOutfit) {
+    stylist.close();
+    const next = wear(outfit.items);
+    setWorn(next);
+    markSaved(next);
+    setShowSaved(false);
+  }
+
+  // The outfit on the doll can be saved again once its card is gone.
+  function forgetSaved(outfit: SavedOutfit) {
+    const key = outfitKey(outfit.items.map((item) => item.id));
+    setSavedKey((current) => (current === key ? "" : current));
+  }
+
   function remove(id: string) {
     run(async () => {
       await deleteItem(id);
@@ -94,68 +111,82 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   }
 
   return (
-    <main className="wardrobe">
+    <main className={showSaved ? "wardrobe saved-page" : "wardrobe"}>
       <header>
         <h1>Wardrobe Quest</h1>
+        <nav>
+          <button aria-pressed={!showSaved} onClick={() => setShowSaved(false)}>
+            Dressing room
+          </button>
+          <button aria-pressed={showSaved} onClick={() => setShowSaved(true)}>
+            Saved outfits
+          </button>
+        </nav>
         <div>
           {email} <button disabled={uploading} onClick={onChangeDoll}>Change doll</button>{" "}
           <button onClick={() => logOut().then(onLogout, (failure) => setError(message(failure)))}>Log out</button>
         </div>
       </header>
-      <StylistPanel
-        messages={stylist.messages}
-        busy={stylist.busy}
-        open={stylist.open}
-        onSuggest={stylist.suggest}
-        onCityChange={stylist.close}
-      />
-      <DollStage
-        base={dollImage(doll)}
-        worn={worn}
-        // A deleted item is no longer an option.
-        options={stylist.options.filter((option) => items.some((item) => item.id === option.id))}
-        open={stylist.open}
-        busy={stylist.busy || busy}
-        saved={outfitKey(Object.values(worn)) === savedKey}
-        onWear={setWorn}
-        onApprove={stylist.approve}
-        onReject={stylist.reject}
-        onSave={save}
-      />
-      <section className="panel">
-        <h2>Your wardrobe</h2>
-        {error && <p role="alert">{error}</p>}
-        <div className="categories" role="group" aria-label="Category">
-          {CATEGORIES.map(({ id, label }) => (
-            <button key={id} aria-pressed={id === category} onClick={() => setCategory(id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <label className="upload">
-          + Add photos
-          <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={upload} />
-        </label>
-        {uploading && <p className="queue-status">Photos in the queue: {uploads.length}. Keep this page open.</p>}
-        {failures.length > 0 && (
-          <ul role="alert" className="failures">
-            {failures.map((failure, index) => (
-              <li key={index}>{failure}</li>
-            ))}
-          </ul>
-        )}
-        <ItemGrid
-          items={items}
-          category={category}
-          worn={worn}
-          uploads={uploads}
-          disabled={busy}
-          onWear={(item) => setWorn((current) => toggle(current, item.category, item.id))}
-          onDelete={(item) => remove(item.id)}
-          onEdit={(item) => setEditing(item.id)}
-          onCancel={(queued) => queue.cancel(queued.key)}
-        />
-      </section>
+      {showSaved ? (
+        <SavedOutfitsPage base={dollImage(doll)} onWear={wearSaved} onDelete={forgetSaved} />
+      ) : (
+        <>
+          <StylistPanel
+            messages={stylist.messages}
+            busy={stylist.busy}
+            open={stylist.open}
+            onSuggest={stylist.suggest}
+            onCityChange={stylist.close}
+          />
+          <DollStage
+            base={dollImage(doll)}
+            worn={worn}
+            // A deleted item is no longer an option.
+            options={stylist.options.filter((option) => items.some((item) => item.id === option.id))}
+            open={stylist.open}
+            busy={stylist.busy || busy}
+            saved={outfitKey(Object.values(worn)) === savedKey}
+            onWear={setWorn}
+            onApprove={stylist.approve}
+            onReject={stylist.reject}
+            onSave={save}
+          />
+          <section className="panel">
+            <h2>Your wardrobe</h2>
+            {error && <p role="alert">{error}</p>}
+            <div className="categories" role="group" aria-label="Category">
+              {CATEGORIES.map(({ id, label }) => (
+                <button key={id} aria-pressed={id === category} onClick={() => setCategory(id)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <label className="upload">
+              + Add photos
+              <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={upload} />
+            </label>
+            {uploading && <p className="queue-status">Photos in the queue: {uploads.length}. Keep this page open.</p>}
+            {failures.length > 0 && (
+              <ul role="alert" className="failures">
+                {failures.map((failure, index) => (
+                  <li key={index}>{failure}</li>
+                ))}
+              </ul>
+            )}
+            <ItemGrid
+              items={items}
+              category={category}
+              worn={worn}
+              uploads={uploads}
+              disabled={busy}
+              onWear={(item) => setWorn((current) => toggle(current, item.category, item.id))}
+              onDelete={(item) => remove(item.id)}
+              onEdit={(item) => setEditing(item.id)}
+              onCancel={(queued) => queue.cancel(queued.key)}
+            />
+          </section>
+        </>
+      )}
       {editing && <TagDialog itemId={editing} onClose={() => setEditing(undefined)} />}
     </main>
   );
