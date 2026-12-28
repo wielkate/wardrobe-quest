@@ -36,6 +36,14 @@ class OutfitRepository {
         return id;
     }
 
+    /** @return false when the user has no such outfit */
+    boolean delete(final UUID ownerId, final UUID id) {
+        return jdbc.sql("DELETE FROM outfit WHERE id = ? AND owner_id = ?")
+                .param(id)
+                .param(ownerId)
+                .update() == 1;
+    }
+
     /** Newest first. */
     List<SavedOutfit> findAll(final UUID ownerId) {
         final var rows = jdbc.sql("""

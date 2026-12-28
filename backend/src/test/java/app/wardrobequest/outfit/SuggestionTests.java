@@ -3,6 +3,7 @@ package app.wardrobequest.outfit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -178,6 +179,21 @@ final class SuggestionTests {
         list("gone@example.com")
                 .andExpect(jsonPath("$[0].available").value(false))
                 .andExpect(jsonPath("$[0].items.length()").value(0));
+    }
+
+    @Test
+    void deletesOnlyTheOwnersOutfit() throws Exception {
+        final var mine = register("delete@example.com");
+        register("thief@example.com");
+        final var body = approve("delete@example.com", item(mine, "DRESS"), item(mine, "SHOES"))
+                .andReturn().getResponse().getContentAsString();
+        final var id = json.readTree(body).get("id").asString();
+
+        mvc.perform(delete("/api/outfits/" + id).with(user("thief@example.com")).with(csrf()))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/outfits/" + id).with(user("delete@example.com")).with(csrf()))
+                .andExpect(status().isNoContent());
+        list("delete@example.com").andExpect(jsonPath("$.length()").value(0));
     }
 
     private ResultActions list(final String email) throws Exception {

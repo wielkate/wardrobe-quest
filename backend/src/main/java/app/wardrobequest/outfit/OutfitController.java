@@ -12,7 +12,9 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,7 +22,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Saves the outfit the user approved, which may differ from the one that was suggested, and lists them. */
+/** Saves the outfit the user approved, which may differ from the one that was suggested, lists and deletes them. */
 @RestController
 @RequestMapping("/api/outfits")
 final class OutfitController {
@@ -47,6 +49,15 @@ final class OutfitController {
         final var ownerId = users.findByEmail(principal.getName()).orElseThrow().id();
         requireComplete(approval.itemIds(), candidates.findAll(ownerId));
         return new CreatedOutfit(outfits.insert(ownerId, approval.itemIds()));
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void delete(final Principal principal, @PathVariable final UUID id) {
+        final var ownerId = users.findByEmail(principal.getName()).orElseThrow().id();
+        if (!outfits.delete(ownerId, id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
     private static void requireComplete(final List<UUID> itemIds, final List<Candidate> owned) {
