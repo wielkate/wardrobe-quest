@@ -1,9 +1,10 @@
 import { type ChangeEvent, useEffect, useState } from "react";
-import { ApiError, deleteItem, type Item, listItems, logOut, type SavedOutfit, saveOutfit, uploadItem } from "./api";
+import { ApiError, deleteItem, type Item, listItems, listOutfits, logOut, type SavedOutfit, saveOutfit, uploadItem } from "./api";
 import { CATEGORIES, type Category, outfitKey, putOn, takeOff, toggle, type Worn } from "./clothing";
 import { DollStage } from "./DollStage";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
+import { challengeOf, streak } from "./quest";
 import { SavedOutfitsPage } from "./SavedOutfitsPage";
 import { StylistPanel } from "./StylistPanel";
 import { TagDialog } from "./TagDialog";
@@ -45,6 +46,16 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   const [savedKey, setSavedKey] = useState("");
   const markSaved = (outfit: Worn) => setSavedKey(outfitKey(Object.values(outfit)));
   const stylist = useSuggestions(worn, setWorn, markSaved);
+
+  const [days, setDays] = useState(0);
+
+  // Saving or deleting an outfit can change the streak. Without the list, no streak is shown.
+  useEffect(() => {
+    listOutfits().then(
+      (outfits) => setDays(streak(outfits.map((outfit) => outfit.createdAt), new Date())),
+      () => setDays(0),
+    );
+  }, [savedKey, showSaved]);
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -138,6 +149,8 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
         <>
           <StylistPanel
             messages={stylist.messages}
+            challenge={challengeOf(new Date())}
+            streak={days}
             typing={stylist.typing}
             busy={stylist.busy}
             open={stylist.open}

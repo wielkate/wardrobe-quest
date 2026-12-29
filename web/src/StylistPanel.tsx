@@ -12,6 +12,9 @@ function message(error: unknown): string {
 
 type Props = {
   messages: Message[];
+  /** Today's style challenge, and the days in a row with a saved outfit. */
+  challenge: string;
+  streak: number;
   /** The reply being written. */
   typing: string;
   busy: boolean;
@@ -23,7 +26,7 @@ type Props = {
 };
 
 /** The chat with the stylist, under the user's city and today's weather there. */
-export function StylistPanel({ messages, typing, busy, open, onSuggest, onSend, onCityChange }: Props) {
+export function StylistPanel({ messages, challenge, streak, typing, busy, open, onSuggest, onSend, onCityChange }: Props) {
   // undefined while loading, null when no city is saved.
   const [place, setPlace] = useState<Place | null>();
   const [weather, setWeather] = useState<Conditions>();
@@ -90,6 +93,13 @@ export function StylistPanel({ messages, typing, busy, open, onSuggest, onSend, 
         </p>
       )}
       <ul className="chat" aria-live="polite" ref={chat}>
+        <li className="quest">
+          <small>Today's challenge{streak > 0 && ` · ${streak}-day streak 🔥`}</small>
+          {challenge}
+          <button disabled={busy} onClick={() => onSend(`Today's challenge: ${challenge}`)}>
+            I'm in
+          </button>
+        </li>
         {messages.map(({ from, text }, index) => (
           <li key={index} className={from === "USER" ? "mine" : undefined}>
             {text}
