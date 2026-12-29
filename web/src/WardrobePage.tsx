@@ -158,6 +158,8 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
             onReject={stylist.reject}
             onSave={save}
             onDropItem={drop}
+            sparkle={stylist.sparkle}
+            onSparkled={stylist.sparkled}
           />
           <section className="panel">
             <h2>Your wardrobe</h2>

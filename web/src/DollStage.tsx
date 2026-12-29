@@ -1,6 +1,7 @@
 import type { Item } from "./api";
 import { CATEGORIES, type Category, DRAGGED_ITEM, layers, type Worn } from "./clothing";
 import { Doll } from "./Doll";
+import { Sparkles } from "./Sparkles";
 import { arrowCategories, canFlip, flip, isComplete } from "./suggestion";
 
 type Props = {
@@ -17,6 +18,9 @@ type Props = {
   onReject: () => void;
   onSave: () => void;
   onDropItem: (id: string) => void;
+  /** Changes with each outfit from the stylist; zero when there is nothing to play. */
+  sparkle: number;
+  onSparkled: () => void;
 };
 
 function label(category: Category): string {
@@ -24,7 +28,7 @@ function label(category: Category): string {
 }
 
 /** The doll. While a suggestion is open, it has arrows to swap items and buttons to answer; otherwise a save button. */
-export function DollStage({ base, worn, options, open, busy, saved, onWear, onApprove, onReject, onSave, onDropItem }: Props) {
+export function DollStage({ base, worn, options, open, busy, saved, onWear, onApprove, onReject, onSave, onDropItem, sparkle, onSparkled }: Props) {
   return (
     <div className="middle">
       <div
@@ -41,6 +45,7 @@ export function DollStage({ base, worn, options, open, busy, saved, onWear, onAp
         }}
       >
         <Doll base={base} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
+        {sparkle > 0 && <Sparkles key={sparkle} onDone={onSparkled} />}
         {open &&
           arrowCategories(worn)
             .filter((category) => canFlip(worn, options, category))
