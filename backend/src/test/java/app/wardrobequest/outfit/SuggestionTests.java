@@ -3,6 +3,8 @@ package app.wardrobequest.outfit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -143,6 +145,59 @@ final class SuggestionTests {
                 .param(shoes)
                 .query(Integer.class)
                 .single());
+    }
+
+    @Test
+    void listsOnlyTheOwnersOutfitsNewestFirst() throws Exception {
+        final var mine = register("list@example.com");
+        final var dress = item(mine, "DRESS");
+        final var shoes = item(mine, "SHOES");
+        final var boots = item(mine, "SHOES");
+        register("nosy@example.com");
+        approve("list@example.com", dress, shoes).andExpect(status().isCreated());
+        approve("list@example.com", dress, boots).andExpect(status().isCreated());
+
+        list("list@example.com")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].items[?(@.id == '%s')]".formatted(boots)).isNotEmpty())
+                .andExpect(jsonPath("$[1].items.length()").value(2))
+                .andExpect(jsonPath("$[0].createdAt").isString());
+        list("nosy@example.com").andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void marksAnOutfitUnavailableOnceAnItemIsDeleted() throws Exception {
+        final var mine = register("gone@example.com");
+        final var dress = item(mine, "DRESS");
+        final var shoes = item(mine, "SHOES");
+        approve("gone@example.com", dress, shoes).andExpect(status().isCreated());
+        list("gone@example.com").andExpect(jsonPath("$[0].available").value(true));
+
+        jdbc.sql("DELETE FROM clothing_item WHERE id IN (?, ?)").param(dress).param(shoes).update();
+
+        list("gone@example.com")
+                .andExpect(jsonPath("$[0].available").value(false))
+                .andExpect(jsonPath("$[0].items.length()").value(0));
+    }
+
+    @Test
+    void deletesOnlyTheOwnersOutfit() throws Exception {
+        final var mine = register("delete@example.com");
+        register("thief@example.com");
+        final var body = approve("delete@example.com", item(mine, "DRESS"), item(mine, "SHOES"))
+                .andReturn().getResponse().getContentAsString();
+        final var id = json.readTree(body).get("id").asString();
+
+        mvc.perform(delete("/api/outfits/" + id).with(user("thief@example.com")).with(csrf()))
+                .andExpect(status().isNotFound());
+        mvc.perform(delete("/api/outfits/" + id).with(user("delete@example.com")).with(csrf()))
+                .andExpect(status().isNoContent());
+        list("delete@example.com").andExpect(jsonPath("$.length()").value(0));
+    }
+
+    private ResultActions list(final String email) throws Exception {
+        return mvc.perform(get("/api/outfits").with(user(email)));
     }
 
     private ResultActions approve(final String email, final UUID... itemIds) throws Exception {

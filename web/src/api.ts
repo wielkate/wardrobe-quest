@@ -6,6 +6,8 @@ import type { Conditions, Place } from "./weather";
 
 export type Item = { id: string; category: Category };
 
+export type SavedOutfit = { id: string; createdAt: string; items: Item[]; available: boolean };
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -126,4 +128,12 @@ export async function suggestOutfits(): Promise<Suggestions> {
 
 export async function saveOutfit(itemIds: string[]) {
   await change("/api/outfits", "POST", JSON.stringify({ itemIds }), "application/json");
+}
+
+export async function listOutfits(): Promise<SavedOutfit[]> {
+  return (await request("/api/outfits")).json();
+}
+
+export async function deleteOutfit(id: string) {
+  await change(`/api/outfits/${id}`, "DELETE");
 }

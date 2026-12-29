@@ -10,17 +10,20 @@ type Props = {
   /** An outfit is waiting for an answer. */
   open: boolean;
   busy: boolean;
+  /** What the doll has on is already saved. */
+  saved: boolean;
   onWear: (worn: Worn) => void;
   onApprove: () => void;
   onReject: () => void;
+  onSave: () => void;
 };
 
 function label(category: Category): string {
   return CATEGORIES.find(({ id }) => id === category)!.label.toLowerCase();
 }
 
-/** The doll. While a suggestion is open, it has arrows to swap items and buttons to answer. */
-export function DollStage({ base, worn, options, open, busy, onWear, onApprove, onReject }: Props) {
+/** The doll. While a suggestion is open, it has arrows to swap items and buttons to answer; otherwise a save button. */
+export function DollStage({ base, worn, options, open, busy, saved, onWear, onApprove, onReject, onSave }: Props) {
   return (
     <div className="middle">
       <div className="stage">
@@ -39,6 +42,13 @@ export function DollStage({ base, worn, options, open, busy, onWear, onApprove, 
               </div>
             ))}
       </div>
+      {!open && (
+        <div className="answer">
+          <button className="primary" disabled={busy || saved || !isComplete(worn)} onClick={onSave}>
+            {saved ? "♥ Saved" : "♥ Save outfit"}
+          </button>
+        </div>
+      )}
       {open && (
         <div className="answer">
           <button className="reject" disabled={busy} onClick={onReject}>
