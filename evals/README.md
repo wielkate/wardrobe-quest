@@ -16,3 +16,9 @@ OUTFIT_EVAL=live OPENROUTER_API_KEY=... OUTFIT_MODEL=google/gemini-3.5-flash-lit
 
 The output shows pass or fail, the time and the chosen items for each day, and the cost of each call.
 The stylist is only told the weather, so occasions such as office or weekend are not evaluated yet.
+
+## Chat
+
+`ChatEvaluationTests` sends typical requests, an off-topic one and a request to delete to the stylist, and checks
+the tools it calls and whether it dresses the doll. Run it on a real model the same way, with
+`-Dtest=ChatEvaluationTests`. Read the printed replies to judge whether refusals are polite.

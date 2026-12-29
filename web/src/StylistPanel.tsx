@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { ApiError, getPlace, getWeather, savePlace } from "./api";
+import { MAX_LENGTH, type Message, QUICK_REPLIES } from "./chat";
 import { CityForm } from "./CityForm";
 import { type Conditions, describeWeather, type Place } from "./weather";
 
@@ -10,22 +11,39 @@ function message(error: unknown): string {
 }
 
 type Props = {
-  messages: string[];
+  messages: Message[];
+  /** The reply being written. */
+  typing: string;
   busy: boolean;
   /** An outfit is on the doll, waiting for an answer. */
   open: boolean;
   onSuggest: () => void;
+  onSend: (text: string) => void;
   onCityChange: () => void;
 };
 
 /** The chat with the stylist, under the user's city and today's weather there. */
-export function StylistPanel({ messages, busy, open, onSuggest, onCityChange }: Props) {
+export function StylistPanel({ messages, typing, busy, open, onSuggest, onSend, onCityChange }: Props) {
   // undefined while loading, null when no city is saved.
   const [place, setPlace] = useState<Place | null>();
   const [weather, setWeather] = useState<Conditions>();
   const [changing, setChanging] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [draft, setDraft] = useState("");
+  const chat = useRef<HTMLUListElement>(null);
+
+  // Keeps the newest message in view.
+  useEffect(() => {
+    chat.current?.scrollTo({ top: chat.current.scrollHeight });
+  }, [messages, typing, busy]);
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy || !draft.trim()) return;
+    onSend(draft.trim());
+    setDraft("");
+  }
 
   useEffect(() => {
     getPlace().then(setPlace, (failure) => setError(message(failure)));
@@ -71,17 +89,38 @@ export function StylistPanel({ messages, busy, open, onSuggest, onCityChange }: 
           {weather && ` · ${describeWeather(weather)}`} <button onClick={() => setChanging(true)}>Change</button>
         </p>
       )}
-      <ul className="chat" aria-live="polite">
-        {messages.map((text, index) => (
-          <li key={index}>{text}</li>
+      <ul className="chat" aria-live="polite" ref={chat}>
+        {messages.map(({ from, text }, index) => (
+          <li key={index} className={from === "USER" ? "mine" : undefined}>
+            {text}
+          </li>
         ))}
-        {busy && <li>Thinking…</li>}
+        {busy && <li>{typing || "Thinking…"}</li>}
       </ul>
-      {place && !changing && !open && (
-        <button className="primary" disabled={busy} onClick={onSuggest}>
-          Suggest an outfit
+      <div className="quick">
+        {place && !changing && !open && (
+          <button disabled={busy} onClick={onSuggest}>
+            ✨ Suggest an outfit
+          </button>
+        )}
+        {QUICK_REPLIES.map((text) => (
+          <button key={text} disabled={busy} onClick={() => onSend(text)}>
+            {text}
+          </button>
+        ))}
+      </div>
+      <form className="say" onSubmit={submit}>
+        <input
+          aria-label="Message to the stylist"
+          placeholder="Ask your stylist…"
+          value={draft}
+          maxLength={MAX_LENGTH}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        <button className="primary" disabled={busy || !draft.trim()}>
+          Send
         </button>
-      )}
+      </form>
       {weather && (
         <p className="credit">
           <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">

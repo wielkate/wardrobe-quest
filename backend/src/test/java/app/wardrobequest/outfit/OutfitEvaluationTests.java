@@ -36,22 +36,6 @@ final class OutfitEvaluationTests {
 
     private static final boolean LIVE = "live".equals(System.getenv("OUTFIT_EVAL"));
 
-    private static final List<Item> WARDROBE = List.of(
-            new Item("white shirt", "TOP", "SPRING,AUTUMN,WINTER", "WARM,MILD,COLD"),
-            new Item("tank top", "TOP", "SUMMER", "HOT,WARM"),
-            new Item("wool sweater", "TOP", "AUTUMN,WINTER", "COLD"),
-            new Item("jeans", "BOTTOM", "SPRING,AUTUMN,WINTER", "WARM,MILD,COLD"),
-            new Item("shorts", "BOTTOM", "SUMMER", "HOT"),
-            new Item("linen dress", "DRESS", "SUMMER", "HOT,WARM"),
-            new Item("white sneakers", "SHOES", "SPRING,SUMMER,AUTUMN", "HOT,WARM,MILD"),
-            new Item("sandals", "SHOES", "SUMMER", "HOT,WARM"),
-            new Item("waterproof ankle boots", "SHOES", "SPRING,AUTUMN,WINTER", "MILD,COLD,RAIN"),
-            new Item("snow boots", "SHOES", "WINTER", "COLD,SNOW"),
-            new Item("rain jacket", "OUTERWEAR", "SPRING,AUTUMN", "MILD,RAIN"),
-            new Item("winter parka", "OUTERWEAR", "WINTER", "COLD,SNOW"),
-            // No temperature tags, so the filter keeps it on a hot day and the model has to leave it out.
-            new Item("thick denim jacket", "OUTERWEAR", "SPRING,SUMMER", ""));
-
     private static final List<Scenario> SCENARIOS = List.of(
             new Scenario("rainy autumn day", new DayConditions(Season.AUTUMN, Weather.MILD, true, false),
                     Set.of("rain jacket", "waterproof ankle boots"), Set.of(),
@@ -116,7 +100,7 @@ final class OutfitEvaluationTests {
             answer = fakeAnswer(scenario.example());
             final var start = System.nanoTime();
             final var worn = suggestions.suggest(ownerId, scenario.day()).outfits().getFirst().items().stream()
-                    .map(piece -> name(piece.id()))
+                    .map(piece -> SampleWardrobe.name(piece.id()))
                     .toList();
             final var passed = scenario.passes(worn);
             System.out.printf("%s: %s in %.1f s, wearing %s%n", scenario.name(), passed ? "PASS" : "FAIL",
@@ -131,14 +115,7 @@ final class OutfitEvaluationTests {
     private UUID wardrobe() {
         users.insert("evaluation@example.com", "unused");
         final var ownerId = users.findByEmail("evaluation@example.com").orElseThrow().id();
-        WARDROBE.forEach(item -> jdbc.sql("""
-                        INSERT INTO clothing_item
-                            (id, owner_id, file_key, content_type, category, type, seasons, weather, description)
-                        VALUES (?, ?, ?, 'image/png', ?, ?, string_to_array(?, ','), string_to_array(?, ','), ?)
-                        """)
-                .params(item.id(), ownerId, item.id().toString(), item.category(), item.name(), item.seasons(),
-                        item.weather(), "A " + item.name() + ".")
-                .update());
+        SampleWardrobe.addTo(jdbc, ownerId);
         return ownerId;
     }
 
@@ -146,25 +123,10 @@ final class OutfitEvaluationTests {
         final var proposals = json.createObjectNode();
         final var outfit = proposals.putArray("outfits").addObject().put("reason", "Fits the day.");
         final var ids = outfit.putArray("itemIds");
-        names.forEach(name -> ids.add(id(name).toString()));
+        names.forEach(name -> ids.add(SampleWardrobe.id(name).toString()));
         final var root = json.createObjectNode();
         root.putArray("choices").addObject().putObject("message").put("content", json.writeValueAsString(proposals));
         return json.writeValueAsString(root);
-    }
-
-    private static UUID id(final String name) {
-        return UUID.nameUUIDFromBytes(name.getBytes());
-    }
-
-    private static String name(final UUID id) {
-        return WARDROBE.stream().filter(item -> item.id().equals(id)).findFirst().orElseThrow().name();
-    }
-
-    private record Item(String name, String category, String seasons, String weather) {
-
-        UUID id() {
-            return OutfitEvaluationTests.id(name);
-        }
     }
 
     /** @param example an outfit that passes, which the fake model answers with */
