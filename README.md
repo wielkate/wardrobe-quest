@@ -98,7 +98,7 @@ model (default `google/gemini-3.5-flash-lite`).
 
 In the web app, press **Suggest an outfit** in the stylist panel. The doll puts it on, arrows beside her swap the
 top, bottom, dress or shoes among the items that suit today, and **Approve** saves what she is wearing
-(`POST /api/outfits`). **Reject** shows the next idea. Typing to the stylist is not in the web app yet.
+(`POST /api/outfits`). **Reject** shows the next idea. You can also type to the stylist, or press a quick reply such as **Warmer**.
 
 `POST /api/chat` takes the conversation and the ids on the doll, and answers with text and sometimes an outfit.
 The model can read the weather and the wardrobe and propose outfits; it cannot save or delete.

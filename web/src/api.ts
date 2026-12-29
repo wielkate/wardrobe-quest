@@ -1,3 +1,4 @@
+import type { ChatReply, Message } from "./chat";
 import type { Category } from "./clothing";
 import type { DollModel } from "./dolls";
 import type { Suggestions } from "./suggestion";
@@ -136,4 +137,9 @@ export async function listOutfits(): Promise<SavedOutfit[]> {
 
 export async function deleteOutfit(id: string) {
   await change(`/api/outfits/${id}`, "DELETE");
+}
+
+/** The last turn is the user's new message. */
+export async function sendChat(turns: Message[], worn: string[]): Promise<ChatReply> {
+  return (await change("/api/chat", "POST", JSON.stringify({ turns, worn }), "application/json")).json();
 }

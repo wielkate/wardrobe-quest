@@ -1,22 +1,24 @@
 import { useState } from "react";
-import { ApiError, type Item, saveOutfit, suggestOutfits } from "./api";
+import { ApiError, type Item, saveOutfit, sendChat, suggestOutfits } from "./api";
+import { history, type Message } from "./chat";
 import type { Worn } from "./clothing";
 import { describeMissing, type Suggestions, wear } from "./suggestion";
 
 function message(error: unknown): string {
-  if (error instanceof ApiError && error.status === 503) return "Suggestions need an OpenRouter key on the server.";
+  if (error instanceof ApiError && error.status === 503) return "The stylist needs an OpenRouter key on the server.";
   if (error instanceof ApiError && error.detail) return error.detail;
   return "Something went wrong. Try again.";
 }
 
-/** Asks for outfits, puts them on the doll one at a time, and saves the approved one. */
+/** The talk with the stylist: typed requests, and suggested outfits to approve or reject one at a time. */
 export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSaved: (worn: Worn) => void) {
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestions>();
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
 
-  const say = (text: string) => setMessages((said) => [...said, text]);
+  const add = (message: Message) => setMessages((said) => [...said, message]);
+  const say = (text: string) => add({ from: "STYLIST", text });
 
   function show(found: Suggestions, at: number) {
     setIndex(at);
@@ -29,7 +31,7 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
     try {
       await action();
     } catch (error) {
-      say(message(error));
+      add({ from: "STYLIST", text: message(error), error: true });
     } finally {
       setBusy(false);
     }
@@ -41,6 +43,17 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
     /** An outfit is on the doll, waiting for an answer. */
     open: suggestions !== undefined,
     options: suggestions?.options ?? ([] as Item[]),
+    send(text: string) {
+      const asked: Message = { from: "USER", text };
+      add(asked);
+      // A typed request leaves the suggested ideas behind; what the doll wears stays.
+      setSuggestions(undefined);
+      return run(async () => {
+        const reply = await sendChat(history([...messages, asked]), Object.values(worn));
+        if (reply.outfit) setWorn(wear(reply.outfit.items));
+        say(reply.text);
+      });
+    },
     suggest: () =>
       run(async () => {
         const found = await suggestOutfits();

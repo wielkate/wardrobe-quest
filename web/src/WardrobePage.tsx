@@ -136,6 +136,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
             busy={stylist.busy}
             open={stylist.open}
             onSuggest={stylist.suggest}
+            onSend={stylist.send}
             onCityChange={stylist.close}
           />
           <DollStage
