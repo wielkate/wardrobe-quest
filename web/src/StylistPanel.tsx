@@ -12,6 +12,8 @@ function message(error: unknown): string {
 
 type Props = {
   messages: Message[];
+  /** The reply being written. */
+  typing: string;
   busy: boolean;
   /** An outfit is on the doll, waiting for an answer. */
   open: boolean;
@@ -21,7 +23,7 @@ type Props = {
 };
 
 /** The chat with the stylist, under the user's city and today's weather there. */
-export function StylistPanel({ messages, busy, open, onSuggest, onSend, onCityChange }: Props) {
+export function StylistPanel({ messages, typing, busy, open, onSuggest, onSend, onCityChange }: Props) {
   // undefined while loading, null when no city is saved.
   const [place, setPlace] = useState<Place | null>();
   const [weather, setWeather] = useState<Conditions>();
@@ -34,7 +36,7 @@ export function StylistPanel({ messages, busy, open, onSuggest, onSend, onCityCh
   // Keeps the newest message in view.
   useEffect(() => {
     chat.current?.scrollTo({ top: chat.current.scrollHeight });
-  }, [messages, busy]);
+  }, [messages, typing, busy]);
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -93,7 +95,7 @@ export function StylistPanel({ messages, busy, open, onSuggest, onSend, onCityCh
             {text}
           </li>
         ))}
-        {busy && <li>Thinking…</li>}
+        {busy && <li>{typing || "Thinking…"}</li>}
       </ul>
       <div className="quick">
         {place && !changing && !open && (

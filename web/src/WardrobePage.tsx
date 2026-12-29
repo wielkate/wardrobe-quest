@@ -133,6 +133,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
         <>
           <StylistPanel
             messages={stylist.messages}
+            typing={stylist.typing}
             busy={stylist.busy}
             open={stylist.open}
             onSuggest={stylist.suggest}

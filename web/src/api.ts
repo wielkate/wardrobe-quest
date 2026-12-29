@@ -1,4 +1,4 @@
-import type { ChatReply, Message } from "./chat";
+import { type ChatOutfit, type Message, readEvents } from "./chat";
 import type { Category } from "./clothing";
 import type { DollModel } from "./dolls";
 import type { Suggestions } from "./suggestion";
@@ -139,7 +139,15 @@ export async function deleteOutfit(id: string) {
   await change(`/api/outfits/${id}`, "DELETE");
 }
 
-/** The last turn is the user's new message. */
-export async function sendChat(turns: Message[], worn: string[]): Promise<ChatReply> {
-  return (await change("/api/chat", "POST", JSON.stringify({ turns, worn }), "application/json")).json();
+/** The last turn is the user's new message. The reply arrives piece by piece, the outfit at its end. */
+export async function sendChat(turns: Message[], worn: string[], onText: (piece: string) => void): Promise<ChatOutfit> {
+  const response = await change("/api/chat", "POST", JSON.stringify({ turns, worn }), "application/json");
+  let outfit: ChatOutfit | undefined;
+  await readEvents(response.body!, (event) => {
+    if (event.type === "text") onText(event.text);
+    if (event.type === "done") outfit = event.outfit;
+  });
+  // No closing line: the reply failed or broke off.
+  if (outfit === undefined) throw new ApiError(502, "The stylist is unavailable. Try later.");
+  return outfit;
 }

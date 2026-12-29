@@ -4,6 +4,7 @@ import app.wardrobequest.openrouter.OpenRouterApi;
 import app.wardrobequest.openrouter.OpenRouterException;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -38,20 +39,30 @@ final class ChatService {
         this.properties = properties;
     }
 
-    ChatReply reply(final String email, final UUID ownerId, final List<ChatTurn> turns, final List<UUID> worn) {
+    /** @param onText receives the reply piece by piece, as the model writes it */
+    ChatReply reply(final String email, final UUID ownerId, final List<ChatTurn> turns, final List<UUID> worn,
+            final Consumer<String> onText) {
+        final var said = new StringBuilder();
+        final Consumer<String> say = piece -> {
+            said.append(piece);
+            onText.accept(piece);
+        };
         final var messages = messages(turns, worn);
         Outfit outfit = null;
         for (var step = 0; step < STEPS; step++) {
-            final var message = ask(messages);
+            final var message = ask(messages, say);
             final var calls = message.path("tool_calls");
             if (calls.isEmpty()) {
-                final var text = message.path("content").asString("");
-                if (text.isBlank()) {
+                if (message.path("content").asString("").isBlank()) {
                     throw new OpenRouterException("The stylist model answered with nothing");
                 }
-                return new ChatReply(text, outfit);
+                return new ChatReply(said.toString(), outfit);
             }
             messages.add(message);
+            // Words before a tool call must not run into the words after it.
+            if (!said.isEmpty()) {
+                say.accept(" ");
+            }
             for (final var call : calls) {
                 final var function = call.path("function");
                 final var result = tools.run(function.path("name").asString(""),
@@ -75,11 +86,11 @@ final class ChatService {
         return messages;
     }
 
-    private JsonNode ask(final ArrayNode messages) {
+    private JsonNode ask(final ArrayNode messages, final Consumer<String> onText) {
         final var body = json.createObjectNode().put("model", properties.model());
         body.set("messages", messages);
         body.set("tools", tools.definitions());
         body.putObject("provider").put("data_collection", "deny").put("require_parameters", true);
-        return api.post("/chat/completions", body).path("choices").path(0).path("message");
+        return api.stream("/chat/completions", body, onText);
     }
 }

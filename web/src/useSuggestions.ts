@@ -16,6 +16,8 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
   const [suggestions, setSuggestions] = useState<Suggestions>();
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
+  // The part of the reply that has arrived so far.
+  const [typing, setTyping] = useState("");
 
   const add = (message: Message) => setMessages((said) => [...said, message]);
   const say = (text: string) => add({ from: "STYLIST", text });
@@ -33,12 +35,14 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
     } catch (error) {
       add({ from: "STYLIST", text: message(error), error: true });
     } finally {
+      setTyping("");
       setBusy(false);
     }
   }
 
   return {
     messages,
+    typing,
     busy,
     /** An outfit is on the doll, waiting for an answer. */
     open: suggestions !== undefined,
@@ -49,9 +53,13 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
       // A typed request leaves the suggested ideas behind; what the doll wears stays.
       setSuggestions(undefined);
       return run(async () => {
-        const reply = await sendChat(history([...messages, asked]), Object.values(worn));
-        if (reply.outfit) setWorn(wear(reply.outfit.items));
-        say(reply.text);
+        let reply = "";
+        const outfit = await sendChat(history([...messages, asked]), Object.values(worn), (piece) => {
+          reply += piece;
+          setTyping(reply);
+        });
+        if (outfit) setWorn(wear(outfit.items));
+        say(reply);
       });
     },
     suggest: () =>

@@ -1,11 +1,13 @@
 package app.wardrobequest.outfit;
 
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import app.wardrobequest.TestDatabaseConfiguration;
@@ -17,6 +19,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
@@ -90,12 +93,14 @@ final class ChatTests {
         final var shoes = item(mine, "SHOES");
         calls("search_wardrobe", "{}");
         calls("propose_outfit", "{\"itemIds\":[\"%s\",\"%s\"],\"reason\":\"Smart.\"}".formatted(dress, shoes));
-        says("Try the dress.");
+        says("Try the ", "dress.");
 
         send("chat@example.com", "Something for the office")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.text").value("Try the dress."))
-                .andExpect(jsonPath("$.outfit.items.length()").value(2));
+                .andExpect(content().string(startsWith("""
+                        {"type":"text","text":"Try the "}
+                        {"type":"text","text":"dress."}
+                        {"type":"done","outfit":{"items":[""")));
         assertTrue(REQUESTS.get(1).contains(dress.toString()));
     }
 
@@ -109,7 +114,7 @@ final class ChatTests {
 
         send("honest@example.com", "Dress me")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.outfit").isEmpty());
+                .andExpect(content().string(containsString("\"outfit\":null")));
         assertTrue(REQUESTS.get(1).contains("Rejected"));
     }
 
@@ -122,6 +127,16 @@ final class ChatTests {
 
         send("loop@example.com", "Hello").andExpect(status().isBadGateway());
         assertEquals(6, REQUESTS.size());
+    }
+
+    @Test
+    void reportsAFailureAfterTheReplyHasStarted() throws Exception {
+        register("broken@example.com");
+        ANSWERS.add("data: {\"choices\":[{\"delta\":{\"content\":\"Well\"}}]}\n\n");
+
+        send("broken@example.com", "Hello")
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("{\"type\":\"error\"}")));
     }
 
     private UUID register(final String email) {
@@ -140,20 +155,35 @@ final class ChatTests {
     }
 
     private void calls(final String name, final String arguments) {
-        final var message = json.createObjectNode().put("role", "assistant");
-        final var call = message.putArray("tool_calls").addObject().put("id", "call").put("type", "function");
+        // The arguments arrive in two pieces.
+        final var half = arguments.length() / 2;
+        answers(callPiece(name, arguments.substring(0, half)), callPiece("", arguments.substring(half)));
+    }
+
+    private ObjectNode callPiece(final String name, final String arguments) {
+        final var delta = json.createObjectNode();
+        final var call = delta.putArray("tool_calls").addObject().put("index", 0);
+        if (!name.isEmpty()) {
+            call.put("id", "call");
+        }
         call.putObject("function").put("name", name).put("arguments", arguments);
-        answers(message);
+        return delta;
     }
 
-    private void says(final String text) {
-        answers(json.createObjectNode().put("role", "assistant").put("content", text));
+    private void says(final String... pieces) {
+        answers(Arrays.stream(pieces)
+                .map(piece -> json.createObjectNode().put("content", piece))
+                .toArray(ObjectNode[]::new));
     }
 
-    private void answers(final ObjectNode message) {
-        final var root = json.createObjectNode();
-        root.putArray("choices").addObject().set("message", message);
-        ANSWERS.add(json.writeValueAsString(root));
+    private void answers(final ObjectNode... deltas) {
+        final var events = new StringBuilder(": keep-alive\n\n");
+        for (final var delta : deltas) {
+            final var chunk = json.createObjectNode();
+            chunk.putArray("choices").addObject().set("delta", delta);
+            events.append("data: ").append(json.writeValueAsString(chunk)).append("\n\n");
+        }
+        ANSWERS.add(events.append("data: [DONE]\n\n").toString());
     }
 
     private ResultActions send(final String email, final String text) throws Exception {
