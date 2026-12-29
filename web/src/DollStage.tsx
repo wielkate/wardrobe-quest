@@ -1,5 +1,5 @@
 import type { Item } from "./api";
-import { CATEGORIES, type Category, layers, type Worn } from "./clothing";
+import { CATEGORIES, type Category, DRAGGED_ITEM, layers, type Worn } from "./clothing";
 import { Doll } from "./Doll";
 import { arrowCategories, canFlip, flip, isComplete } from "./suggestion";
 
@@ -16,6 +16,7 @@ type Props = {
   onApprove: () => void;
   onReject: () => void;
   onSave: () => void;
+  onDropItem: (id: string) => void;
 };
 
 function label(category: Category): string {
@@ -23,10 +24,22 @@ function label(category: Category): string {
 }
 
 /** The doll. While a suggestion is open, it has arrows to swap items and buttons to answer; otherwise a save button. */
-export function DollStage({ base, worn, options, open, busy, saved, onWear, onApprove, onReject, onSave }: Props) {
+export function DollStage({ base, worn, options, open, busy, saved, onWear, onApprove, onReject, onSave, onDropItem }: Props) {
   return (
     <div className="middle">
-      <div className="stage">
+      <div
+        className="stage"
+        // Cancelling dragover is what allows the drop.
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes(DRAGGED_ITEM)) event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const id = event.dataTransfer.getData(DRAGGED_ITEM);
+          if (!id) return;
+          event.preventDefault();
+          onDropItem(id);
+        }}
+      >
         <Doll base={base} layers={layers(worn).map((id) => `/api/items/${id}/image`)} />
         {open &&
           arrowCategories(worn)

@@ -1,6 +1,6 @@
 import { type ChangeEvent, useEffect, useState } from "react";
 import { ApiError, deleteItem, type Item, listItems, logOut, type SavedOutfit, saveOutfit, uploadItem } from "./api";
-import { CATEGORIES, type Category, outfitKey, takeOff, toggle, type Worn } from "./clothing";
+import { CATEGORIES, type Category, outfitKey, putOn, takeOff, toggle, type Worn } from "./clothing";
 import { DollStage } from "./DollStage";
 import { dollImage, type DollModel } from "./dolls";
 import { ItemGrid } from "./ItemGrid";
@@ -103,6 +103,11 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
     setSavedKey((current) => (current === key ? "" : current));
   }
 
+  function drop(id: string) {
+    const item = items.find((candidate) => candidate.id === id);
+    if (item) setWorn((current) => putOn(current, item.category, item.id));
+  }
+
   function remove(id: string) {
     run(async () => {
       await deleteItem(id);
@@ -152,6 +157,7 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
             onApprove={stylist.approve}
             onReject={stylist.reject}
             onSave={save}
+            onDropItem={drop}
           />
           <section className="panel">
             <h2>Your wardrobe</h2>

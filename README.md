@@ -56,7 +56,7 @@ off. Each account gets five drawings. Google's API terms are for adults only, so
 
 Pick a category to see its items. New photos are added to the selected category. You can select several: they are
 drawn one at a time, and waiting photos stay in the browser, so keep the page open. Click an item to put it on
-the doll or take it off. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
+the doll or take it off. You can also drag an item onto the doll. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
 A dress replaces the top and bottom.
 
 ## Tags

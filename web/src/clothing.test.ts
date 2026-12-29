@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { layers, takeOff, toggle } from "./clothing";
+import { layers, takeOff, toggle, putOn } from "./clothing";
 
 test("puts an item on and takes it off again", () => {
   const worn = toggle({}, "TOP", "a");
@@ -27,4 +27,10 @@ test("orders layers from the body outwards", () => {
 
 test("takes off a deleted item", () => {
   expect(takeOff({ TOP: "t", SHOES: "s" }, "t")).toEqual({ SHOES: "s" });
+});
+
+test("dropping a worn item keeps it on, and a dropped dress replaces the top", () => {
+  const worn = { TOP: "top-1" };
+  expect(putOn(worn, "TOP", "top-1")).toEqual(worn);
+  expect(putOn(worn, "DRESS", "dress-1")).toEqual({ DRESS: "dress-1" });
 });
