@@ -150,4 +150,7 @@ Run one backend per ComfyUI, and do not expose ComfyUI to a network.
 
 With an `ELEVENLABS_API_KEY`, `POST /api/voice/transcription` turns a recording into text and `POST /api/voice/speech`
 reads a text aloud. Recordings are sent to ElevenLabs and are not stored by the app. `ELEVENLABS_VOICE_ID` picks another
-voice. The web app does not use these yet.
+voice; the default is Jessica, a young and lively one.
+
+In the chat, the microphone button writes what you say into the box, so you can correct it before sending. The
+stylist's replies are read aloud unless the sound is off, and **Listen** plays one again.
