@@ -151,3 +151,15 @@ export async function sendChat(turns: Message[], worn: string[], onText: (piece:
   if (outfit === undefined) throw new ApiError(502, "The stylist is unavailable. Try later.");
   return outfit;
 }
+
+/** The words in a recording. */
+export async function transcribe(audio: Blob): Promise<string> {
+  const form = new FormData();
+  form.append("audio", audio, "speech");
+  return (await (await change("/api/voice/transcription", "POST", form)).json()).text;
+}
+
+/** The text read aloud, as MP3. */
+export async function speak(text: string): Promise<Blob> {
+  return (await change("/api/voice/speech", "POST", JSON.stringify({ text }), "application/json")).blob();
+}

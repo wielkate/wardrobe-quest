@@ -10,7 +10,9 @@ import { StylistPanel } from "./StylistPanel";
 import { TagDialog } from "./TagDialog";
 import { createUploadQueue, type Upload } from "./uploadQueue";
 import { wear } from "./suggestion";
+import { useSpeech } from "./useSpeech";
 import { useSuggestions } from "./useSuggestions";
+import { voiceError } from "./voice";
 
 function message(error: unknown): string {
   const status = error instanceof ApiError ? error.status : 0;
@@ -45,7 +47,12 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
   const [showSaved, setShowSaved] = useState(false);
   const [savedKey, setSavedKey] = useState("");
   const markSaved = (outfit: Worn) => setSavedKey(outfitKey(Object.values(outfit)));
-  const stylist = useSuggestions(worn, setWorn, markSaved);
+  const [voiceProblem, setVoiceProblem] = useState("");
+  const speech = useSpeech((failure) => setVoiceProblem(voiceError(failure)));
+  const stylist = useSuggestions(worn, setWorn, markSaved, (text) => {
+    setVoiceProblem("");
+    speech.announce(text);
+  });
 
   const [days, setDays] = useState(0);
 
@@ -157,6 +164,14 @@ export function WardrobePage({ email, doll, onChangeDoll, onLogout }: Props) {
             onSuggest={stylist.suggest}
             onSend={stylist.send}
             onCityChange={stylist.close}
+            muted={speech.muted}
+            onToggleMute={speech.toggleMute}
+            onListen={(text) => {
+              setVoiceProblem("");
+              void speech.play(text);
+            }}
+            onQuiet={speech.stop}
+            voiceProblem={voiceProblem}
           />
           <DollStage
             base={dollImage(doll)}

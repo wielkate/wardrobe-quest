@@ -11,7 +11,7 @@ function message(error: unknown): string {
 }
 
 /** The talk with the stylist: typed requests, and suggested outfits to approve or reject one at a time. */
-export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSaved: (worn: Worn) => void) {
+export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSaved: (worn: Worn) => void, onReply: (text: string) => void) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestions>();
   const [index, setIndex] = useState(0);
@@ -22,7 +22,10 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
   const [sparkle, setSparkle] = useState(0);
 
   const add = (message: Message) => setMessages((said) => [...said, message]);
-  const say = (text: string) => add({ from: "STYLIST", text });
+  function say(text: string) {
+    add({ from: "STYLIST", text });
+    onReply(text);
+  }
 
   function dress(items: Item[]) {
     setWorn(wear(items));
