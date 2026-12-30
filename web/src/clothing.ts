@@ -35,6 +35,14 @@ export function toggle(worn: Worn, category: Category, id: string): Worn {
   return next;
 }
 
+/** Like toggle, but an item the doll already wears stays on. */
+export function putOn(worn: Worn, category: Category, id: string): Worn {
+  return worn[category] === id ? worn : toggle(worn, category, id);
+}
+
+/** Marks what is dragged from the wardrobe, so the doll ignores files and text. */
+export const DRAGGED_ITEM = "application/x-wardrobe-item";
+
 export function takeOff(worn: Worn, id: string): Worn {
   return Object.fromEntries(Object.entries(worn).filter(([, wornId]) => wornId !== id));
 }

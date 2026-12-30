@@ -18,13 +18,20 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
   const [busy, setBusy] = useState(false);
   // The part of the reply that has arrived so far.
   const [typing, setTyping] = useState("");
+  // Above zero while the sparkles of a new outfit play.
+  const [sparkle, setSparkle] = useState(0);
 
   const add = (message: Message) => setMessages((said) => [...said, message]);
   const say = (text: string) => add({ from: "STYLIST", text });
 
+  function dress(items: Item[]) {
+    setWorn(wear(items));
+    setSparkle((count) => count + 1);
+  }
+
   function show(found: Suggestions, at: number) {
     setIndex(at);
-    setWorn(wear(found.outfits[at].items));
+    dress(found.outfits[at].items);
     say(found.outfits[at].reason);
   }
 
@@ -44,6 +51,8 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
     messages,
     typing,
     busy,
+    sparkle,
+    sparkled: () => setSparkle(0),
     /** An outfit is on the doll, waiting for an answer. */
     open: suggestions !== undefined,
     options: suggestions?.options ?? ([] as Item[]),
@@ -58,7 +67,7 @@ export function useSuggestions(worn: Worn, setWorn: (worn: Worn) => void, onSave
           reply += piece;
           setTyping(reply);
         });
-        if (outfit) setWorn(wear(outfit.items));
+        if (outfit) dress(outfit.items);
         say(reply);
       });
     },

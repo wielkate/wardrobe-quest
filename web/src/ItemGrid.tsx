@@ -1,5 +1,5 @@
 import type { Item } from "./api";
-import { CATEGORIES, type Category, type Worn } from "./clothing";
+import { CATEGORIES, type Category, DRAGGED_ITEM, type Worn } from "./clothing";
 import { Thumbnail } from "./Thumbnail";
 import type { Upload } from "./uploadQueue";
 
@@ -44,7 +44,13 @@ export function ItemGrid({ items, category, worn, uploads, disabled, onWear, onD
           const wearing = worn[category] === item.id;
           return (
             <li key={item.id}>
-              <button className="wear" aria-pressed={wearing} onClick={() => onWear(item)}>
+              <button
+                className="wear"
+                aria-pressed={wearing}
+                draggable
+                onDragStart={(event) => event.dataTransfer.setData(DRAGGED_ITEM, item.id)}
+                onClick={() => onWear(item)}
+              >
                 <Thumbnail src={`/api/items/${item.id}/image`} alt={label} />
                 {wearing ? "Take off" : "Put on"}
               </button>

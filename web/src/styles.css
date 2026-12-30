@@ -12,7 +12,12 @@ button.primary { background: #ffcf5c; }
 .panel { background: #fff; border: 3px solid #2e2140; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow: auto; }
 .stage { background: #d9c8f2; border: 3px solid #2e2140; border-radius: 200px 200px 24px 24px; display: flex; justify-content: center; align-items: flex-end; padding: 16px; min-height: 0; }
 .middle { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.middle .stage { flex: 1; position: relative; }
+.middle .stage { flex: 1; position: relative; background: #fbe3ec url("/room/fitting-room.svg") center bottom / cover; }
+.sparkles { position: absolute; inset: 0; pointer-events: none; animation: sparkles 1.3s forwards; }
+.sparkles svg { position: absolute; width: 44px; height: 44px; margin: -22px; fill: #ffcf5c; stroke: #2e2140; stroke-width: 0.8; opacity: 0; animation: star 0.8s ease-out both; }
+@keyframes sparkles { to { visibility: hidden; } }
+@keyframes star { 0% { opacity: 0; transform: scale(0); } 50% { opacity: 1; transform: translateY(-12px) scale(1) rotate(45deg); } 100% { opacity: 0; transform: translateY(-24px) scale(0) rotate(90deg); } }
+@media (prefers-reduced-motion: reduce) { .sparkles svg { display: none; } }
 .arrows button { position: absolute; bottom: calc(16px + var(--doll-height) * var(--at)); width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; }
 .arrows button:first-child { left: 14px; }
 .arrows button:last-child { right: 14px; }
@@ -26,6 +31,9 @@ button.primary { background: #ffcf5c; }
 .answer .reject { background: #ff8fb1; }
 .chat { flex: 1; min-height: 0; overflow: auto; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .chat li { align-self: flex-start; max-width: 88%; background: #f3ecfb; border-radius: 18px; padding: 10px 14px; }
+.chat li.quest { display: flex; flex-direction: column; gap: 6px; background: #ffcf5c; border: 3px solid #2e2140; font-weight: 700; }
+.quest small { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.quest button { align-self: flex-start; padding: 3px 14px; font-size: 13px; }
 .chat li.mine { align-self: flex-end; background: #ffcf5c; }
 .quick { display: flex; flex-wrap: wrap; gap: 6px; }
 .quick button { padding: 4px 12px; font-size: 13px; }
@@ -39,7 +47,7 @@ button.primary { background: #ffcf5c; }
 .auth .panel { justify-content: center; }
 .auth label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
 .auth input { border: 3px solid #2e2140; border-radius: 14px; padding: 10px 12px; }
-.wardrobe { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--doll-height) * 629 / 1800 + 96px) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 24px; padding: 28px 36px; height: 100vh; min-height: 640px; }
+.wardrobe { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--doll-height) * 629 / 1800 + clamp(96px, 100vw - 1080px, 200px)) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 20px 24px; padding: 28px 36px; height: 100vh; min-height: 640px; }
 .wardrobe header { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
 .items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
 .items li { position: relative; display: flex; flex-direction: column; gap: 6px; }

@@ -56,7 +56,7 @@ off. Each account gets five drawings. Google's API terms are for adults only, so
 
 Pick a category to see its items. New photos are added to the selected category. You can select several: they are
 drawn one at a time, and waiting photos stay in the browser, so keep the page open. Click an item to put it on
-the doll or take it off. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
+the doll or take it off. You can also drag an item onto the doll. Layers from the body outwards: shoes, bottom, dress, top, outerwear, accessory.
 A dress replaces the top and bottom.
 
 ## Tags
@@ -98,7 +98,8 @@ model (default `google/gemini-3.5-flash-lite`).
 
 In the web app, press **Suggest an outfit** in the stylist panel. The doll puts it on, arrows beside her swap the
 top, bottom, dress or shoes among the items that suit today, and **Approve** saves what she is wearing
-(`POST /api/outfits`). **Reject** shows the next idea. You can also type to the stylist, or press a quick reply such as **Warmer**.
+(`POST /api/outfits`). **Reject** shows the next idea. The chat opens with a daily style challenge; **I'm in** asks the stylist to dress the doll for it. The streak counts days
+in a row with a saved outfit. You can also type to the stylist, or press a quick reply such as **Warmer**.
 
 `POST /api/chat` takes the conversation and the ids on the doll, and streams the reply as one JSON object per line: pieces of text, then sometimes an outfit.
 The model can read the weather and the wardrobe and propose outfits; it cannot save or delete.
